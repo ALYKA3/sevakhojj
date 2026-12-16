@@ -1,0 +1,5 @@
+[
+ {"id":"q1","query":"I need a scholarship for my daughter","language":"en","type":"same-language"},
+ {"id":"q2","query":"मुझे खेती के लिए आर्थिक मदद चाहिए","language":"hi","type":"cross-language"},
+ {"id":"q3","query":"मला घर बांधण्यासाठी मदत हवी आहे","language":"mr","type":"cross-language"}
+]

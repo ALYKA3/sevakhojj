@@ -1,0 +1,45 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.main import app
+from backend.search import load_schemes
+from backend.similarity import cosine
+
+client = TestClient(app)
+SUPPORTED_LANGUAGES = {
+    "en", "as", "bn", "brx", "doi", "gu", "hi", "kn", "ks", "kok", "mai",
+    "ml", "mni", "mr", "ne", "or", "pa", "sa", "sat", "sd", "ta", "te", "ur",
+}
+
+
+def test_cosine():
+    assert cosine([1, 0], [1, 0]) == 1
+    assert cosine([1, 0], [0, 1]) == 0
+    for bad in ([0, 0], [1, 0, 0]):
+        with pytest.raises(ValueError):
+            cosine([1, 0], bad)
+
+
+def test_search():
+    r = client.post("/api/search", json={"query": "scholarship for student"})
+    body = r.json()
+    assert r.status_code == 200 and body["total_results"] == 3
+    assert len(body["results"][0]["summaries"]) == len(SUPPORTED_LANGUAGES)
+
+
+def test_seed_schemes_are_source_linked():
+    schemes = load_schemes()
+
+    assert schemes
+    assert all(not scheme["title"].startswith("SAMPLE:") for scheme in schemes)
+    assert all(scheme["source_url"].startswith("https://") for scheme in schemes)
+    assert all(scheme["last_verified"] for scheme in schemes)
+    assert all(set(scheme["summaries"]) == SUPPORTED_LANGUAGES for scheme in schemes)
+
+
+def test_blank_query():
+    assert client.post("/api/search", json={"query": "  "}).status_code == 422
+
+
+def test_frontend_served():
+    assert "SevaKhoj" in client.get("/").text
