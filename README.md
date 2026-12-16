@@ -5,12 +5,48 @@ Multilingual government-scheme search (BharatGen Embeddathon 2026).
 
 Search works across English and Param 2 Embedding's 22 supported Indian languages. Users can select a summary language; non-English summaries are machine-translated drafts that need fluent-speaker review. Eligibility and application details remain in English and should be checked against the official source.
 
-## Run (PowerShell, project root)
+## Frontend teammate setup (Windows)
+
+Accept the GitHub repository invitation first. Install Git and Python, then open PowerShell and clone the frontend branch:
+
+    git clone https://github.com/ALYKA3/sevakhojj.git
+    cd sevakhojj
+    git switch --track origin/frontend-work
+
+Open the `sevakhojj` folder in VS Code. You can ask Copilot to walk you through this README or help with the frontend branch.
+
+## Run locally (Windows)
+
+Run these commands from the project root to create a virtual environment and install dependencies:
+
+    python --version
     python -m venv .venv
     .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+
+On the first run, create a local environment file:
+
     Copy-Item .env.example .env
+    notepad .env
+
+The example configuration uses mock embeddings. To use live Param 2 embeddings, change `PARAM2_MODE=mock` to `PARAM2_MODE=live` and enter an API key after `PARAM2_API_KEY=`. Keep the configured URL and model. The `.env` file is local and must never be committed or shared in chat; share API keys only through an approved secure method and only if the provider permits it.
+
+Start the app:
+
     .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
-Open http://127.0.0.1:8000
+
+Open http://127.0.0.1:8000. Each teammate runs their own local copy; using port 8000 on different computers is fine. Keep the terminal open while using the app, and press Ctrl+C there to stop it.
+
+## Frontend branch workflow
+
+Before starting work, get the latest frontend branch:
+
+    git pull --ff-only origin frontend-work
+
+After making frontend changes, review them, then commit and push:
+
+    git add frontend
+    git commit -m "Update frontend"
+    git push
 
 ## Test and evaluate
     .\.venv\Scripts\python.exe -m pytest backend\tests
