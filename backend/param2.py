@@ -20,7 +20,7 @@ def embed_mock(text):
     return vec
 
 
-def embed_live(text):
+def embed_live(text, *, is_query=False):
     if not config.URL:
         raise EmbeddingError("PARAM2_URL must be set")
     if not config.API_KEY:
@@ -30,6 +30,10 @@ def embed_live(text):
         "model": config.MODEL or "param2-embedding",
         "input": text,
     }
+    # Param 2's retrieval recipe calls for an instruction on queries only;
+    # passage/document embeddings should remain unprompted.
+    if is_query:
+        payload["instruction"] = "Retrieve text based on user query."
     try:
         response = httpx.post(
             config.URL,
@@ -74,5 +78,5 @@ def embed(text, *, is_query: bool = False):
     if config.MODE == "mock":
         return embed_mock(text)
     if config.MODE == "live":
-        return embed_live(text)
+        return embed_live(text, is_query=is_query)
     raise EmbeddingError("PARAM2_MODE must be mock or live")

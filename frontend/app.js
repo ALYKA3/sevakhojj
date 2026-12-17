@@ -36,11 +36,12 @@ const safeLink = (url, text) =>
 function Card({ s, language }) {
   const row = (label, value) =>
     h("p", null, h("strong", null, label + ": "), value || "Not verified yet. Check the official source.");
-  const summary = s.summaries[language] || s.description;
+  const summaryLanguage = s.summaries[language] ? language : "en";
+  const summary = s.summaries[summaryLanguage] || s.description;
   return h("article", null,
     h("h2", null, s.title),
     h("p", null, s.category + ", " + s.state),
-    h("p", { lang: language, dir: rtlLanguages.has(language) ? "rtl" : "ltr" }, summary),
+    h("p", { lang: summaryLanguage, dir: rtlLanguages.has(summaryLanguage) ? "rtl" : "ltr" }, summary),
     h("details", null, h("summary", null, "Details"),
       row("Eligibility", s.eligibility),
       row("Benefits", s.benefits),
@@ -87,7 +88,7 @@ function App() {
         onChange: e => setQuery(e.target.value) }),
       h("select", { value: category, "aria-label": "Category", onChange: e => setCategory(e.target.value) },
         h("option", { value: "" }, "All categories"),
-        ["Education", "Agriculture", "Housing"].map(c => h("option", { key: c }, c))),
+        ["Education", "Agriculture", "Housing", "Women & Child", "Skills & Employment", "Business & Entrepreneurship"].map(c => h("option", { key: c }, c))),
       h("select", { value: language, "aria-label": "Summary language", onChange: e => setLanguage(e.target.value) },
         languages.map(([code, name]) => h("option", { key: code, value: code }, name))),
       h("button", { disabled: busy || query.trim().length < 2 }, busy ? "Searching…" : "Search schemes")),
@@ -95,7 +96,7 @@ function App() {
     data && data.mode === "mock" &&
       h("p", { className: "notice" }, "Test mode: sample matching only, Param 2 is not connected."),
     data && language !== "en" &&
-      h("p", { className: "notice" }, "Machine-translated summary: human review required. Detailed scheme rules remain in English; confirm them on the official source."),
+      h("p", { className: "notice" }, "Summaries may be English or draft translations. Detailed scheme rules remain in English; confirm them on the official source."),
     data && data.total_results === 0 && h("p", null, "No schemes found. Try another category."),
     data && data.results.map(s => h(Card, { key: s.id, s, language })),
     h("p", null, "A match does not mean you are eligible. Confirm on the official source."));

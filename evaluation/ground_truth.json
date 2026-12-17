@@ -1,1 +1,20 @@
-{"q1":["sample-education"],"q2":["sample-farming"],"q3":["sample-housing"]}
+{
+  "q1": [
+    "pm-usp-csss"
+  ],
+  "q2": [
+    "pm-kisan"
+  ],
+  "q3": [
+    "pmay-u-2"
+  ],
+  "q4": [
+    "pmuy"
+  ],
+  "q5": [
+    "pm-vishwakarma"
+  ],
+  "q6": [
+    "pm-svanidhi"
+  ]
+}

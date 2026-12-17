@@ -123,5 +123,73 @@
     "application_url": "https://pmaymis.gov.in/PMAYMIS2_2024/PmayDefault.aspx",
     "source_url": "https://pmaymis.gov.in/PMAYMIS2_2024/Operational-Guidelines-of-PMAY-U-2.pdf",
     "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pmuy",
+    "title": "Pradhan Mantri Ujjwala Yojana (PMUY)",
+    "description": "A scheme for eligible adult women in poor households to obtain a deposit-free LPG connection. Applicants can ask for help with a new household cooking-gas connection.",
+    "summaries": {
+      "en": "Deposit-free LPG connection support for eligible adult women from poor households. Check the official PMUY portal for current eligibility and application steps."
+    },
+    "state": "All India",
+    "category": "Women & Child",
+    "eligibility": "The applicant must be an adult woman from a poor household, supported by the prescribed deprivation declaration, and no other LPG connection may exist in the household. Confirm current criteria on the official PMUY portal.",
+    "benefits": "Deposit-free LPG connection package as defined by the official scheme. Connection components and assistance may depend on current scheme instructions; verify with PMUY or an LPG distributor.",
+    "documents": [
+      "KYC application form",
+      "Applicant Aadhaar",
+      "Ration card or other government document showing family composition",
+      "Address proof if different from Aadhaar address",
+      "Bank account details",
+      "Prescribed deprivation declaration"
+    ],
+    "application_process": "Apply through the official PMUY portal or an LPG distributor of choice. The distributor completes required verification and eKYC.",
+    "application_url": "https://www.pmuy.gov.in/Ujjwala2.html",
+    "source_url": "https://www.pmuy.gov.in/faq.html",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pm-vishwakarma",
+    "title": "PM Vishwakarma Scheme",
+    "description": "Support for traditional artisans and craftspeople who work with their hands and tools in one of the scheme's notified trades. Support includes recognition, skills training, a toolkit incentive, concessional credit and market-linkage assistance.",
+    "summaries": {
+      "en": "Support for eligible traditional artisans and craftspeople, including training, toolkit assistance, credit and market access. Check the official scheme portal for the covered trades and current conditions."
+    },
+    "state": "All India",
+    "category": "Skills & Employment",
+    "eligibility": "For eligible artisans and craftspeople working with hands and tools in one of the 18 notified trades. Minimum age is 18; family and other scheme restrictions apply. Confirm the current rules in the official guidelines.",
+    "benefits": "Recognition through certificate and ID, basic and advanced training with stipend, toolkit incentive up to ₹15,000, and collateral-free enterprise loans in two tranches subject to conditions. Verify current amounts and conditions in official guidelines.",
+    "documents": [
+      "Aadhaar",
+      "Aadhaar-linked mobile number",
+      "Bank account details",
+      "Ration card or family details",
+      "Occupation/trade information; additional records may be requested during verification"
+    ],
+    "application_process": "Registration is routed through a Common Service Centre and includes Aadhaar biometric authentication and subsequent local and scheme verification. Follow the official portal's current instructions.",
+    "application_url": "https://pmvishwakarma.gov.in/",
+    "source_url": "https://www.dcmsme.gov.in/PMV-Ebook/PMV.pdf",
+    "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pm-svanidhi",
+    "title": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+    "description": "A central working-capital loan scheme for eligible street vendors. It supports vendors who need small business credit for buying stock, supplies or other business needs, with progressive loan tranches and repayment-linked incentives.",
+    "summaries": {
+      "en": "Working-capital loans for eligible street vendors, with progressive loan tranches and repayment-linked incentives. These are loans, not grants; check current eligibility and terms on the official portal."
+    },
+    "state": "All India",
+    "category": "Business & Entrepreneurship",
+    "eligibility": "For eligible street vendors. A valid Certificate of Vending or Letter of Recommendation and other scheme verification may be required. Check current coverage and lending rules with the official portal or Urban Local Body.",
+    "benefits": "Under the restructured scheme, eligible vendors may access collateral-free loans in progressive tranches up to ₹15,000, ₹25,000 and ₹50,000; a 7% interest subsidy applies to regular repayment under scheme terms. Loans must be repaid; approval and amounts are not guaranteed.",
+    "documents": [
+      "Certificate of Vending or Letter of Recommendation, where applicable",
+      "Identity and vendor details required by the portal or lender",
+      "Any additional records required by the Urban Local Body or lender"
+    ],
+    "application_process": "Apply through the PM SVANidhi portal or mobile app, or seek assistance from the relevant Urban Local Body. The lender and scheme authorities verify the application.",
+    "application_url": "https://pmsvanidhi.mohua.gov.in/",
+    "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2267102&lang=1&reg=3",
+    "last_verified": "2026-12-17"
   }
 ]
