@@ -29,6 +29,7 @@ API_KEY = os.getenv("PARAM2_API_KEY", "")
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql+pg8000://sevakhoj:CHANGE_ME@localhost:5432/sevakhoj"
 ).strip()
+DATABASE_URL_UNPOOLED = os.getenv("DATABASE_URL_UNPOOLED", "").strip()
 if len(DATABASE_URL) >= 2 and DATABASE_URL[0] == DATABASE_URL[-1] and DATABASE_URL[0] in {"'", '"'}:
     DATABASE_URL = DATABASE_URL[1:-1]
 if DATABASE_URL.startswith("postgresql://"):
@@ -37,6 +38,15 @@ elif DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+pg8000://", 1)
 elif DATABASE_URL.startswith("postgresql+psycopg://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql+psycopg://", "postgresql+pg8000://", 1)
+# Alembic should use Neon’s direct/unpooled URL when one is configured. App
+# requests continue to use DATABASE_URL, which may be the pooled endpoint.
+if DATABASE_URL_UNPOOLED:
+    if DATABASE_URL_UNPOOLED.startswith("postgresql://"):
+        DATABASE_URL_UNPOOLED = DATABASE_URL_UNPOOLED.replace("postgresql://", "postgresql+pg8000://", 1)
+    elif DATABASE_URL_UNPOOLED.startswith("postgres://"):
+        DATABASE_URL_UNPOOLED = DATABASE_URL_UNPOOLED.replace("postgres://", "postgresql+pg8000://", 1)
+    elif DATABASE_URL_UNPOOLED.startswith("postgresql+psycopg://"):
+        DATABASE_URL_UNPOOLED = DATABASE_URL_UNPOOLED.replace("postgresql+psycopg://", "postgresql+pg8000://", 1)
 DATABASE_CONNECT_ARGS = {}
 _database_url = make_url(DATABASE_URL)
 if _database_url.drivername == "postgresql+pg8000":
@@ -48,6 +58,42 @@ if _database_url.drivername == "postgresql+pg8000":
     if _sslmode in {"require", "verify-ca", "verify-full"}:
         DATABASE_CONNECT_ARGS["ssl_context"] = ssl.create_default_context()
     DATABASE_URL = _database_url.set(query=_database_query).render_as_string(hide_password=False)
+if DATABASE_URL_UNPOOLED:
+    _migration_url = make_url(DATABASE_URL_UNPOOLED)
+    _migration_query = dict(_migration_url.query)
+    _migration_sslmode = _migration_query.pop("sslmode", None)
+    _migration_query.pop("channel_binding", None)
+    if _migration_url.drivername == "postgresql+pg8000" and _migration_sslmode in {"require", "verify-ca", "verify-full"}:
+        DATABASE_MIGRATION_CONNECT_ARGS = {"ssl_context": ssl.create_default_context()}
+    else:
+        DATABASE_MIGRATION_CONNECT_ARGS = {}
+    DATABASE_MIGRATION_URL = _migration_url.set(query=_migration_query).render_as_string(hide_password=False)
+else:
+    DATABASE_MIGRATION_URL = DATABASE_URL
+    DATABASE_MIGRATION_CONNECT_ARGS = DATABASE_CONNECT_ARGS
+
+
+def get_migration_database_settings():
+    """Resolve migration credentials at invocation time for Alembic/CLI overrides."""
+    raw = os.getenv("DATABASE_URL_UNPOOLED", "").strip() or os.getenv("DATABASE_URL", "").strip()
+    if not raw:
+        return DATABASE_MIGRATION_URL, DATABASE_MIGRATION_CONNECT_ARGS
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in {"'", '"'}:
+        raw = raw[1:-1]
+    for prefix in ("postgresql://", "postgres://", "postgresql+psycopg://"):
+        if raw.startswith(prefix):
+            raw = raw.replace(prefix, "postgresql+pg8000://", 1)
+            break
+    parsed = make_url(raw)
+    connect_args = {}
+    if parsed.drivername == "postgresql+pg8000":
+        query = dict(parsed.query)
+        sslmode = query.pop("sslmode", None)
+        query.pop("channel_binding", None)
+        if sslmode in {"require", "verify-ca", "verify-full"}:
+            connect_args["ssl_context"] = ssl.create_default_context()
+        raw = parsed.set(query=query).render_as_string(hide_password=False)
+    return raw, connect_args
 DATA = ROOT / "database" / "seed" / "services.json"
 CACHE = ROOT / "database" / "embeddings" / f"{MODE}.json"
 

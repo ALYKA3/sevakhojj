@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from backend import config, param2, search
-from evaluation.metrics import ndcg_at_k, recall_at_k, reciprocal_rank
+from evaluation.metrics import hit_at_k, ndcg_at_k, precision_at_k, recall_at_k, reciprocal_rank
 
 HERE = Path(__file__).parent
 REVIEWED = "human-reviewed"
@@ -30,8 +30,8 @@ def evaluate():
         if status not in ("unverified", REVIEWED):
             raise ValueError(f"Invalid label_review for {query['id']}: {status}")
         if status == REVIEWED:
-            if split not in ("dev", "holdout"):
-                raise ValueError(f"Human-reviewed query {query['id']} must have split dev or holdout")
+            if split not in ("dev", "validation", "holdout"):
+                raise ValueError(f"Human-reviewed query {query['id']} must have split dev, validation, or holdout")
             if not query.get("reviewed_by"):
                 raise ValueError(f"Human-reviewed query {query['id']} must record reviewed_by")
         elif split != "pilot":
@@ -71,10 +71,14 @@ def evaluate():
         metrics = ({
             "recall1": recall_at_k(ranked, relevant, 1),
             "recall3": recall_at_k(ranked, relevant, 3),
+            "hit1": hit_at_k(ranked, relevant, 1),
+            "hit3": hit_at_k(ranked, relevant, 3),
+            "precision3": precision_at_k(ranked, relevant, 3),
             "mrr": reciprocal_rank(ranked, relevant),
             "ndcg3": ndcg_at_k(ranked, relevant, 3),
         } if error is None and relevant else {
-            "recall1": None, "recall3": None, "mrr": None, "ndcg3": None,
+            "recall1": None, "recall3": None, "hit1": None, "hit3": None,
+            "precision3": None, "mrr": None, "ndcg3": None,
         })
         row = {
             **query,
@@ -83,6 +87,10 @@ def evaluate():
             "latency_ms": round(latency_ms, 2),
             "error": error,
             "no_relevant_schemes": not relevant,
+            "no_result_correct": (
+                (not ranked) == (not relevant)
+                if error is None and query.get("label_review") == REVIEWED else None
+            ),
         }
         rows.append(row)
 
@@ -119,11 +127,17 @@ def evaluate():
                 row["no_relevant_schemes"] and row["error"] is None and bool(row["ranked"])
                 for row in group_rows
             ),
+            "no_result_evaluated": sum(row["no_result_correct"] is not None for row in group_rows),
         }
+        no_result_rows = [row for row in group_rows if row["no_result_correct"] is not None]
+        if no_result_rows:
+            summary["no_result_accuracy"] = round(
+                statistics.mean(row["no_result_correct"] for row in no_result_rows), 3
+            )
         if metric_rows:
             summary.update({
                 metric: round(statistics.mean(row[metric] for row in metric_rows), 3)
-                for metric in ("recall1", "recall3", "mrr", "ndcg3")
+                for metric in ("recall1", "recall3", "hit1", "hit3", "precision3", "mrr", "ndcg3")
             })
         return summary
 
@@ -133,6 +147,15 @@ def evaluate():
 
     summary.setdefault("all", summarize(reviewed_rows))
     summary.setdefault("unreviewed_pilot", summarize(pilot_rows))
+    language_groups = [value for key, value in summary.items()
+                       if key.startswith("language:") and value.get("metrics_available")]
+    summary["macro_language"] = ({
+        "n_languages": len(language_groups),
+        **{
+            metric: round(statistics.mean(group[metric] for group in language_groups), 3)
+            for metric in ("recall1", "recall3", "hit1", "hit3", "precision3", "mrr", "ndcg3")
+        },
+    } if language_groups else {"n_languages": 0, "metrics_available": False})
 
     output = {
         "mode": config.MODE,

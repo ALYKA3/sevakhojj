@@ -11,6 +11,12 @@ def hit_at_k(ranked, relevant, k):
     return float(bool(set(ranked[:k]) & set(relevant)))
 
 
+def precision_at_k(ranked, relevant, k):
+    if k <= 0:
+        return 0.0
+    return len(set(ranked[:k]) & set(relevant)) / k
+
+
 def reciprocal_rank(ranked, relevant):
     return next((1 / i for i, x in enumerate(ranked, 1) if x in relevant), 0.0)
 

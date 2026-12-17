@@ -17,6 +17,7 @@ from database.import_json import run_import
 def test_initial_migration_creates_schema_on_isolated_database(tmp_path, monkeypatch):
     path = tmp_path / "migration.sqlite"
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path.as_posix()}")
+    monkeypatch.setenv("DATABASE_URL_UNPOOLED", "")
     alembic_config = Config("alembic.ini")
     alembic_config.set_main_option("path_separator", "os")
 

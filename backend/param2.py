@@ -1,6 +1,7 @@
 """The only place a model is called."""
 import hashlib
 import math
+import time
 from urllib.parse import urlparse
 
 import httpx
@@ -10,6 +11,21 @@ from . import config
 
 class EmbeddingError(Exception):
     pass
+
+
+_MAX_REQUEST_ATTEMPTS = 3
+_MAX_RETRY_DELAY_SECONDS = 1.0
+
+
+def _retry_delay(response, attempt):
+    """Honor a numeric Retry-After briefly; otherwise use capped backoff."""
+    retry_after = response.headers.get("Retry-After") if response is not None else None
+    if retry_after:
+        try:
+            return min(max(float(retry_after), 0.0), _MAX_RETRY_DELAY_SECONDS)
+        except ValueError:
+            pass
+    return min(0.25 * (2 ** attempt), _MAX_RETRY_DELAY_SECONDS)
 
 
 def embed_mock(text):
@@ -42,19 +58,32 @@ def embed_live(text, *, is_query=False):
     # passage/document embeddings should remain unprompted.
     if is_query:
         payload["instruction"] = "Retrieve text based on user query."
-    try:
-        response = httpx.post(
-            config.URL,
-            headers={
-                "Authorization": f"Bearer {config.API_KEY}",
-                "Content-Type": "application/json",
-            },
-            json=payload,
-            timeout=30.0,
-        )
-        response.raise_for_status()
-    except (httpx.HTTPError, httpx.InvalidURL, ValueError) as e:
-        raise EmbeddingError("Param 2 request failed") from e
+    response = None
+    for attempt in range(_MAX_REQUEST_ATTEMPTS):
+        try:
+            response = httpx.post(
+                config.URL,
+                headers={
+                    "Authorization": f"Bearer {config.API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+                timeout=30.0,
+            )
+            if response.status_code == 429 or response.status_code >= 500:
+                if attempt + 1 < _MAX_REQUEST_ATTEMPTS:
+                    time.sleep(_retry_delay(response, attempt))
+                    continue
+            response.raise_for_status()
+            break
+        except httpx.HTTPStatusError as exc:
+            # Authentication, validation, and other client errors are not transient.
+            raise EmbeddingError("Param 2 request failed") from exc
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError) as exc:
+            if attempt + 1 < _MAX_REQUEST_ATTEMPTS and isinstance(exc, httpx.TransportError):
+                time.sleep(_retry_delay(None, attempt))
+                continue
+            raise EmbeddingError("Param 2 request failed") from exc
 
     try:
         data = response.json()

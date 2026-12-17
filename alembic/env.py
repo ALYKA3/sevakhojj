@@ -9,7 +9,8 @@ from backend.models import Base
 alembic_config = context.config
 if alembic_config.config_file_name:
     fileConfig(alembic_config.config_file_name)
-alembic_config.set_main_option("sqlalchemy.url", config.DATABASE_URL.replace("%", "%%"))
+migration_url, migration_connect_args = config.get_migration_database_settings()
+alembic_config.set_main_option("sqlalchemy.url", migration_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 
@@ -21,8 +22,8 @@ def run_migrations_offline():
 
 
 def run_migrations_online():
-    connectable = create_engine(config.DATABASE_URL, poolclass=pool.NullPool,
-                                connect_args=config.DATABASE_CONNECT_ARGS)
+    connectable = create_engine(migration_url, poolclass=pool.NullPool,
+                                connect_args=migration_connect_args)
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():

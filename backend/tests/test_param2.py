@@ -154,6 +154,39 @@ def test_embed_live_handles_http_status_errors(monkeypatch):
         param2.embed("query", is_query=True)
 
 
+def test_embed_live_retries_rate_limit_then_succeeds(monkeypatch):
+    monkeypatch.setattr(config, "MODE", "live")
+    monkeypatch.setattr(config, "URL", "https://embedding.example/v1")
+    monkeypatch.setattr(config, "MODEL", "param2-embedding")
+    monkeypatch.setattr(config, "API_KEY", "test-key")
+    monkeypatch.setattr(config, "EMBEDDING_DIMENSIONS", 2)
+    responses = [
+        httpx.Response(429, headers={"Retry-After": "0"}, request=httpx.Request("POST", config.URL)),
+        httpx.Response(200, json={"data": [{"embedding": [0.5, 0.5]}]}, request=httpx.Request("POST", config.URL)),
+    ]
+    calls = []
+    monkeypatch.setattr(param2, "_retry_delay", lambda *args: 0)
+    monkeypatch.setattr(param2.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(param2.httpx, "post", lambda *args, **kwargs: calls.append(1) or responses.pop(0))
+
+    assert param2.embed("query", is_query=True) == [0.5, 0.5]
+    assert len(calls) == 2
+
+
+def test_embed_live_does_not_retry_authentication_errors(monkeypatch):
+    monkeypatch.setattr(config, "MODE", "live")
+    monkeypatch.setattr(config, "URL", "https://embedding.example/v1")
+    monkeypatch.setattr(config, "MODEL", "param2-embedding")
+    monkeypatch.setattr(config, "API_KEY", "test-key")
+    calls = []
+    monkeypatch.setattr(param2.httpx, "post", lambda *args, **kwargs: calls.append(1) or httpx.Response(
+        401, request=httpx.Request("POST", config.URL)))
+
+    with pytest.raises(param2.EmbeddingError, match="request failed"):
+        param2.embed("query", is_query=True)
+    assert len(calls) == 1
+
+
 def test_embed_live_handles_non_json_response(monkeypatch):
     monkeypatch.setattr(config, "MODE", "live")
     monkeypatch.setattr(config, "URL", "https://embedding.example/v1")
