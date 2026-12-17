@@ -21,6 +21,31 @@ class CatalogError(ValueError):
     """The bundled scheme catalog is missing or malformed."""
 
 
+def scheme_embedding_text(s):
+    fields = [
+        ("Scheme", s.get("title")), ("Category", s.get("category")),
+        ("Coverage", s.get("state")), ("Overview", s.get("description")),
+        ("Eligibility", s.get("eligibility")), ("Benefits", s.get("benefits")),
+        ("Documents", "; ".join(s.get("documents", []))),
+        ("Application", s.get("application_process")),
+    ]
+    for language, localized in s.get("localized", {}).items():
+        fields.append((f"Official {language} title", localized.get("title")))
+        fields.append((f"Official {language} excerpt", localized.get("summary")))
+    for language, passage in s.get("multilingual_passages", {}).items():
+        fields.append((f"Official {language} passage", passage.get("text")))
+    return "\n".join(f"{label}: {value}" for label, value in fields if value)
+
+
+def scheme_cache_key(text):
+    expected_dimension = config.MOCK_EMBEDDING_DIMENSIONS if config.MODE == "mock" else config.EMBEDDING_DIMENSIONS
+    identity = json.dumps({
+        "url": config.URL, "model": config.MODEL, "mode": config.MODE,
+        "dimensions": expected_dimension, "representation": "scheme-fields-v4", "text": text,
+    }, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()
+
+
 def _valid_cached_vector(vector, expected_dimension):
     if not isinstance(vector, list) or len(vector) != expected_dimension:
         return False
@@ -162,35 +187,8 @@ def scheme_vectors(schemes):
         }
         vectors, changed = [], cache != unfiltered_cache
         for s in schemes:
-            fields = [
-                ("Scheme", s.get("title")),
-                ("Category", s.get("category")),
-                ("Coverage", s.get("state")),
-                ("Overview", s.get("description")),
-                ("Eligibility", s.get("eligibility")),
-                ("Benefits", s.get("benefits")),
-                ("Documents", "; ".join(s.get("documents", []))),
-                ("Application", s.get("application_process")),
-            ]
-            for language, localized in s.get("localized", {}).items():
-                fields.append((f"Official {language} title", localized.get("title")))
-                fields.append((f"Official {language} excerpt", localized.get("summary")))
-            for language, passage in s.get("multilingual_passages", {}).items():
-                fields.append((f"Official {language} passage", passage.get("text")))
-            text = "\n".join(f"{label}: {value}" for label, value in fields if value)
-            identity = json.dumps(
-                {
-                    "url": config.URL,
-                    "model": config.MODEL,
-                    "mode": config.MODE,
-                    "dimensions": expected_dimension,
-                    "representation": "scheme-fields-v4",
-                    "text": text,
-                },
-                ensure_ascii=False,
-                sort_keys=True,
-            )
-            key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+            text = scheme_embedding_text(s)
+            key = scheme_cache_key(text)
             if not _valid_cached_vector(cache.get(key), expected_dimension):
                 cache[key] = param2.embed(text, is_query=False)
                 if not _valid_cached_vector(cache[key], expected_dimension):
@@ -214,8 +212,12 @@ def scheme_vectors(schemes):
         return vectors
 
 
-def search(query, state=None, category=None, top_k=5):
-    schemes = load_schemes()
+def search(query, state=None, category=None, top_k=5, session=None):
+    if session is None:
+        schemes = load_schemes()
+    else:
+        from .repository import get_schemes
+        schemes = get_schemes(session, state, category)
     eligible_schemes = [
         s for s in schemes
         if (not state or s["state"] in (state, "All India"))
@@ -223,7 +225,21 @@ def search(query, state=None, category=None, top_k=5):
     ]
     if not eligible_schemes:
         return []
-    vectors = scheme_vectors(eligible_schemes)
+    if session is None:
+        vectors = scheme_vectors(eligible_schemes)
+    else:
+        from .repository import get_embedding, save_embedding
+        vectors = []
+        for scheme in eligible_schemes:
+            text = scheme_embedding_text(scheme)
+            cached = get_embedding(session, scheme["id"], text)
+            vector = cached.vector if cached else param2.embed(text, is_query=False)
+            if not _valid_cached_vector(vector, config.EMBEDDING_DIMENSIONS if config.MODE == "live" else config.MOCK_EMBEDDING_DIMENSIONS):
+                raise param2.EmbeddingError("Stored scheme embedding is invalid")
+            if cached is None:
+                save_embedding(session, scheme["id"], text, vector)
+            vectors.append(vector)
+        session.commit()
     q = param2.embed(query, is_query=True)
     expected_dimension = (
         config.MOCK_EMBEDDING_DIMENSIONS

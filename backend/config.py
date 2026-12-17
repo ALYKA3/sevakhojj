@@ -21,6 +21,9 @@ if MODE not in {"mock", "live"}:
 URL = os.getenv("PARAM2_URL", "")
 MODEL = os.getenv("PARAM2_MODEL", "")
 API_KEY = os.getenv("PARAM2_API_KEY", "")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "postgresql+psycopg://sevakhoj:CHANGE_ME@localhost:5432/sevakhoj"
+)
 DATA = ROOT / "database" / "seed" / "services.json"
 CACHE = ROOT / "database" / "embeddings" / f"{MODE}.json"
 

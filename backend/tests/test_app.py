@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
 from backend.main import app
 from backend import param2
@@ -94,12 +95,24 @@ def test_embedding_failures_return_generic_502(monkeypatch):
     assert "private detail" not in response.text
 
 
-def test_broken_catalog_returns_generic_500(monkeypatch, tmp_path):
-    path = tmp_path / "services.json"
-    path.write_text("{broken", encoding="utf-8")
-    monkeypatch.setattr("backend.config.DATA", path)
+def test_database_error_returns_generic_503(monkeypatch):
+    def fail(*args, **kwargs):
+        raise OperationalError("SELECT", {}, Exception("database offline"))
 
+    monkeypatch.setattr("backend.main.search.search", fail)
     response = client.post("/api/search", json={"query": "support for farmers"})
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Search data is temporarily unavailable."
 
-    assert response.status_code == 500
-    assert response.json()["detail"] == "Scheme data is temporarily unavailable."
+
+def test_health_checks_database_connectivity(monkeypatch):
+    from backend import database
+    from sqlalchemy.exc import OperationalError
+
+    def offline():
+        raise OperationalError("SELECT 1", {}, Exception("offline"))
+
+    monkeypatch.setattr(database, "get_engine", offline)
+    response = client.get("/api/health")
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Database is unavailable."

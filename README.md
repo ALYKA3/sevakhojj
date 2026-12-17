@@ -37,8 +37,9 @@ Configuration variables:
 - `PARAM2_MODE`: `mock` (default in `.env.example`, no network calls) or `live`.
 - `PARAM2_URL`, `PARAM2_MODEL`, `PARAM2_API_KEY`: the exact endpoint, model identifier, and key issued to the registered team. The event API's specific auth and model-alias contract still needs confirmation from the event briefing/docs.
 - `SEARCH_MIN_SIMILARITY`: initial cosine cutoff (default `0.25`). This is uncalibrated; adjust only after evaluation on fluent-speaker-reviewed relevant and no-match queries.
+- `DATABASE_URL`: PostgreSQL connection string. Set the local role and password as described below.
 
-Start the app:
+After completing the PostgreSQL setup below and importing the JSON seed, start the app:
 
     .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
 
@@ -68,9 +69,51 @@ The evaluator checks query/label IDs against the catalog and reports Recall@1, R
 One live-mode smoke run on 2026-12-17 returned Recall@1 1.000, Recall@3 1.000, MRR 1.000, and nDCG@3 1.000 across seven queries; mean query latency was 184.27 ms and warm-cache indexing was 11.55 ms, with zero request errors. The sample was 1 English, 4 Hindi, and 2 Marathi queries (six cross-language pairs to English, one English-to-English). Every label is unverified; there is no held-out or no-result query. Treat these as tiny pilot checks, not semantic accuracy or broad language coverage. Live evaluation must only be run with approved event API access.
 
 ## How it works
-React (CDN) -> FastAPI -> embedding -> cosine similarity -> ranked schemes.
+React 18 (CDN) -> FastAPI -> PostgreSQL scheme catalog and embedding vectors -> Param 2 query embedding -> NumPy cosine similarity -> ranked schemes.
 
-The frontend remains React 18 UMD files loaded from the CDN. The scheme catalog and its embedding cache are local JSON files. PostgreSQL has not been introduced; database migration is a separate phase.
+PostgreSQL is the primary runtime store. The checked-in JSON seed and local JSON embedding cache remain as import sources and are intentionally retained; the importer can be rerun safely.
+
+## PostgreSQL setup (Windows 11 / PowerShell)
+
+1. Install PostgreSQL for Windows from [postgresql.org/download/windows](https://www.postgresql.org/download/windows/). During installation, remember the password chosen for the `postgres` superuser.
+2. In PowerShell, create the application database and restricted login (replace the example password locally; do not commit it):
+
+       psql -U postgres -h localhost -d postgres
+       CREATE ROLE sevakhoj LOGIN PASSWORD 'choose-a-local-password';
+       CREATE DATABASE sevakhoj OWNER sevakhoj;
+       \q
+
+   The app role owns only its app database; do not use the `postgres` superuser in the app configuration.
+3. Copy `.env.example` to `.env` if needed, then set `DATABASE_URL` in `.env`:
+
+       DATABASE_URL=postgresql+psycopg://sevakhoj:URL_ENCODED_PASSWORD@localhost:5432/sevakhoj
+
+   URL-encode special characters in the password. Never commit or paste `.env` contents.
+4. From the repository root, install dependencies and apply the schema migration:
+
+       .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+       .\.venv\Scripts\alembic.exe upgrade head
+5. Import the existing scheme JSON and any valid cached vectors. The importer is safe to rerun and does not delete JSON files:
+
+       .\.venv\Scripts\python.exe -m database.import_json
+
+6. Start the API and check the database-backed health endpoint:
+
+       .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
+       Invoke-RestMethod http://127.0.0.1:8000/api/health
+
+The health endpoint returns HTTP 503 if PostgreSQL cannot be reached. If `DATABASE_URL` is absent, the app uses a PostgreSQL URL with a placeholder password; it does not silently fall back to JSON.
+
+### Database architecture
+
+- `schemes` stores the canonical English record and eligibility/application fields.
+- `scheme_translations` stores translated titles/summaries with review status.
+- `scheme_passages` stores source-linked language passages for retrieval.
+- `scheme_embeddings` stores JSON numeric arrays, model/config identity, dimensions, and content hashes. NumPy computes cosine similarity in the app. pgvector is not required for this small corpus.
+
+Foreign keys cascade child data when a scheme is deleted. The importer updates matching IDs and creates missing records; it does not delete database rows absent from the seed. Embeddings are keyed by scheme, model ID and content hash so stale vectors are not reused after content changes.
+
+Database repository tests use an isolated in-memory SQLite database; they do not modify PostgreSQL. A real PostgreSQL server was unavailable in the implementation environment, so migrations and live database behavior still require verification on a machine with PostgreSQL installed.
 
 ## Data and freshness
 The seven-record seed links to government portals or guidelines through `source_url`; the PM-JAY senior-citizen record is based on National Health Authority guidance. Some records include a short official Hindi title or excerpt in `localized.hi`, with its own `source_url`. PM SVANidhi also includes short official-language passages in Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Manipuri, Marathi, Odia, Punjabi, Tamil, Telugu, and Urdu under `multilingual_passages`; each links to a PIB release dated 2023-06-28. Those passages help multilingual retrieval and only describe the scheme's street-vendor context; they are not current benefit guidance. Other schemes have no localized text yet, and PM SVANidhi's full detail fields remain English. `last_verified` is a recorded check date, not a guarantee that a page or policy remains current. Verify each scheme's current details at its linked official source before acting. User-facing results do not make eligibility decisions.
