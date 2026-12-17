@@ -30,6 +30,9 @@ def run_search(body: SearchRequest, request: Request):
     except param2.EmbeddingError as e:
         logging.warning("Embedding failed: %s", e)
         raise HTTPException(502, "Search is unavailable right now. Try again.")
+    except search.CatalogError as e:
+        logging.error("Scheme catalog is invalid: %s", e)
+        raise HTTPException(500, "Scheme data is temporarily unavailable.")
     return {"results": results, "total_results": len(results), "mode": config.MODE}
 
 

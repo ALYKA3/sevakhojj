@@ -1,6 +1,7 @@
 """The only place a model is called."""
 import hashlib
 import math
+from urllib.parse import urlparse
 
 import httpx
 
@@ -13,7 +14,7 @@ class EmbeddingError(Exception):
 
 def embed_mock(text):
     """NOT AI. Character-trigram counts, only to test the app without the API."""
-    vec = [0.0] * 256
+    vec = [0.0] * config.MOCK_EMBEDDING_DIMENSIONS
     t = f"  {text.lower()}  "
     for i in range(len(t) - 2):
         vec[int(hashlib.md5(t[i:i + 3].encode()).hexdigest(), 16) % 256] += 1
@@ -21,14 +22,21 @@ def embed_mock(text):
 
 
 def embed_live(text, *, is_query=False):
-    if not config.URL:
-        raise EmbeddingError("PARAM2_URL must be set")
+    try:
+        parsed_url = urlparse(config.URL)
+    except (TypeError, ValueError) as exc:
+        raise EmbeddingError("PARAM2_URL must be a valid HTTPS URL") from exc
+    if parsed_url.scheme != "https" or not parsed_url.netloc:
+        raise EmbeddingError("PARAM2_URL must be a valid HTTPS URL")
+    if not config.MODEL:
+        raise EmbeddingError("PARAM2_MODEL must be set")
     if not config.API_KEY:
         raise EmbeddingError("PARAM2_API_KEY must be set")
 
     payload = {
-        "model": config.MODEL or "param2-embedding",
-        "input": text,
+        "model": config.MODEL,
+        # BharatGen's published vLLM example uses an array for `input`.
+        "input": [text],
     }
     # Param 2's retrieval recipe calls for an instruction on queries only;
     # passage/document embeddings should remain unprompted.
@@ -53,23 +61,30 @@ def embed_live(text, *, is_query=False):
     except ValueError as e:
         raise EmbeddingError("Param 2 returned invalid JSON") from e
 
-    try:
-        embedding = data["data"][0]["embedding"]
-    except (KeyError, IndexError, TypeError) as e:
-        raise EmbeddingError("Param 2 response is missing data[0].embedding") from e
+    items = data.get("data") if isinstance(data, dict) else None
+    if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
+        raise EmbeddingError("Param 2 response must contain exactly one embedding item")
+    embedding = items[0].get("embedding")
+    if embedding is None:
+        raise EmbeddingError("Param 2 response is missing data[0].embedding")
 
-    if (
-        not isinstance(embedding, list)
-        or not embedding
-        or any(
+    if not isinstance(embedding, list) or not embedding:
+        raise EmbeddingError("Param 2 returned an invalid embedding")
+    try:
+        if any(
             isinstance(value, bool)
             or not isinstance(value, (int, float))
             or not math.isfinite(value)
             for value in embedding
+        ):
+            raise EmbeddingError("Param 2 returned an invalid embedding")
+        vector = [float(value) for value in embedding]
+    except (OverflowError, TypeError, ValueError) as e:
+        raise EmbeddingError("Param 2 returned an invalid embedding") from e
+    if len(vector) != config.EMBEDDING_DIMENSIONS:
+        raise EmbeddingError(
+            f"Param 2 returned {len(vector)} dimensions; expected {config.EMBEDDING_DIMENSIONS}"
         )
-    ):
-        raise EmbeddingError("Param 2 returned an invalid embedding")
-    vector = [float(value) for value in embedding]
     if not any(value != 0 for value in vector):
         raise EmbeddingError("Param 2 returned a zero embedding")
     return vector

@@ -1,5 +1,7 @@
 from evaluation import run_evaluation
 from backend import config, search
+from backend.param2 import EmbeddingError
+import pytest
 
 
 def _setup(monkeypatch, tmp_path, query, relevant, ranked):
@@ -61,3 +63,33 @@ def test_no_relevant_query_reports_false_positive_results(monkeypatch, tmp_path)
     pilot = output["summary"]["unreviewed_pilot"]
     assert pilot["no_relevant_queries"] == 1
     assert pilot["results_for_no_relevant_queries"] == 1
+    assert pilot["metrics_available"] is False
+
+
+def test_failed_search_is_not_scored_as_a_retrieval_miss(monkeypatch, tmp_path):
+    scheme_id = search.load_schemes()[0]["id"]
+    query = {"id": "q1", "query": "example", "language": "en", "type": "same-language",
+             "label_review": "human-reviewed", "split": "dev", "reviewed_by": "reviewer"}
+    _setup(monkeypatch, tmp_path, query, [scheme_id], [])
+
+    def fail(*args, **kwargs):
+        raise EmbeddingError("offline")
+
+    monkeypatch.setattr(run_evaluation.search, "search", fail)
+    output = run_evaluation.evaluate()
+
+    summary = output["summary"]["all"]
+    assert summary["errors"] == 1
+    assert summary["evaluated"] == 0
+    assert summary["metrics_available"] is False
+    assert "recall1" not in summary
+    assert output["queries"][0]["recall1"] is None
+
+
+def test_evaluation_rejects_unknown_scheme_ids(monkeypatch, tmp_path):
+    query = {"id": "q1", "query": "example", "language": "en", "type": "same-language",
+             "label_review": "unverified", "split": "pilot"}
+    _setup(monkeypatch, tmp_path, query, ["not-a-real-scheme"], [])
+
+    with pytest.raises(ValueError, match="Unknown scheme ids"):
+        run_evaluation.evaluate()

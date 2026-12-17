@@ -20,11 +20,11 @@ class Scheme(BaseModel):
     title: str
     description: str
     summaries: dict[str, str]
-    localized: dict[str, dict[str, str]] = {}
-    multilingual_passages: dict[str, dict[str, str]] = {}
+    localized: dict[str, dict[str, str]] = Field(default_factory=dict)
+    multilingual_passages: dict[str, dict[str, str]] = Field(default_factory=dict)
     eligibility: str | None = None
     benefits: str | None = None
-    documents: list[str] = []
+    documents: list[str] = Field(default_factory=list)
     application_process: str | None = None
     application_url: str | None = None
     source_url: str | None = None

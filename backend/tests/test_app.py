@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from backend import param2
 from backend.search import load_schemes
 from backend.similarity import cosine
 
@@ -15,17 +16,22 @@ SUPPORTED_LANGUAGES = {
 def test_cosine():
     assert cosine([1, 0], [1, 0]) == 1
     assert cosine([1, 0], [0, 1]) == 0
-    for bad in ([0, 0], [1, 0, 0]):
+    for bad in ([0, 0], [1, 0, 0], [float("nan"), 1], [True, 1], [float("inf"), 0]):
         with pytest.raises(ValueError):
             cosine([1, 0], bad)
+    assert cosine([1e300, 0], [1e300, 0]) == 1
 
 
-def test_search():
+def test_search(monkeypatch):
+    monkeypatch.setattr("backend.main.config.MODE", "mock")
+    monkeypatch.setattr("backend.main.config.MOCK_EMBEDDING_DIMENSIONS", 256)
     r = client.post("/api/search", json={"query": "scholarship for student"})
     body = r.json()
     assert r.status_code == 200
-    assert body["total_results"] == min(len(load_schemes()), 5)
-    assert body["results"][0]["summaries"]["en"]
+    assert body["total_results"] == len(body["results"])
+    assert body["total_results"] <= min(len(load_schemes()), 5)
+    assert all(item["id"] in {s["id"] for s in load_schemes()} for item in body["results"])
+    assert all(item["summaries"]["en"] for item in body["results"])
 
 
 def test_api_returns_official_localized_scheme_text(monkeypatch):
@@ -73,3 +79,27 @@ def test_blank_query():
 
 def test_frontend_served():
     assert "SevaKhoj" in client.get("/").text
+
+
+def test_embedding_failures_return_generic_502(monkeypatch):
+    def fail(*args, **kwargs):
+        raise param2.EmbeddingError("private detail")
+
+    monkeypatch.setattr("backend.main.search.search", fail)
+
+    response = client.post("/api/search", json={"query": "support for farmers"})
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == "Search is unavailable right now. Try again."
+    assert "private detail" not in response.text
+
+
+def test_broken_catalog_returns_generic_500(monkeypatch, tmp_path):
+    path = tmp_path / "services.json"
+    path.write_text("{broken", encoding="utf-8")
+    monkeypatch.setattr("backend.config.DATA", path)
+
+    response = client.post("/api/search", json={"query": "support for farmers"})
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Scheme data is temporarily unavailable."

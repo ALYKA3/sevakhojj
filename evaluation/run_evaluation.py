@@ -39,7 +39,9 @@ def evaluate():
 
     scheme_ids = {s["id"] for s in search.load_schemes()}
     for query_id, relevant in truth.items():
-        if not isinstance(relevant, list) or len(relevant) != len(set(relevant)):
+        if (not isinstance(relevant, list)
+                or any(not isinstance(scheme_id, str) for scheme_id in relevant)
+                or len(relevant) != len(set(relevant))):
             raise ValueError(f"Invalid relevant scheme ids for {query_id}")
         unknown = set(relevant) - scheme_ids
         if unknown:
@@ -66,12 +68,14 @@ def evaluate():
             ranked = []
             error = type(exc).__name__
         latency_ms = (time.perf_counter() - started) * 1000
-        metrics = {
+        metrics = ({
             "recall1": recall_at_k(ranked, relevant, 1),
             "recall3": recall_at_k(ranked, relevant, 3),
             "mrr": reciprocal_rank(ranked, relevant),
             "ndcg3": ndcg_at_k(ranked, relevant, 3),
-        }
+        } if error is None and relevant else {
+            "recall1": None, "recall3": None, "mrr": None, "ndcg3": None,
+        })
         row = {
             **query,
             "ranked": ranked,
@@ -99,21 +103,29 @@ def evaluate():
 
     def summarize(group_rows):
         if not group_rows:
-            return {"n": 0, "metrics_available": False}
-        return {
+            return {"n": 0, "evaluated": 0, "metrics_available": False}
+        metric_rows = [
+            row for row in group_rows
+            if row["error"] is None and not row["no_relevant_schemes"]
+        ]
+        summary = {
             "n": len(group_rows),
-            "metrics_available": True,
-            **{
-                metric: round(statistics.mean(row[metric] for row in group_rows), 3)
-                for metric in ("recall1", "recall3", "mrr", "ndcg3")
-            },
+            "evaluated": len(metric_rows),
+            "metrics_available": bool(metric_rows),
             "errors": sum(row["error"] is not None for row in group_rows),
             "mean_latency_ms": round(statistics.mean(row["latency_ms"] for row in group_rows), 2),
             "no_relevant_queries": sum(row["no_relevant_schemes"] for row in group_rows),
             "results_for_no_relevant_queries": sum(
-                row["no_relevant_schemes"] and bool(row["ranked"]) for row in group_rows
+                row["no_relevant_schemes"] and row["error"] is None and bool(row["ranked"])
+                for row in group_rows
             ),
         }
+        if metric_rows:
+            summary.update({
+                metric: round(statistics.mean(row[metric] for row in metric_rows), 3)
+                for metric in ("recall1", "recall3", "mrr", "ndcg3")
+            })
+        return summary
 
     summary = {}
     for group_name, group_rows in groups.items():
@@ -130,7 +142,9 @@ def evaluate():
         "summary": summary,
         "queries": rows,
     }
-    (HERE / "results" / f"{config.MODE}.json").write_text(
+    output_path = HERE / "results" / f"{config.MODE}.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
         json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print("MODE:", config.MODE, "(mock numbers are plumbing checks, not semantic results)"

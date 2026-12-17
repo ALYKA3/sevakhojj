@@ -17,6 +17,8 @@ Open the `sevakhojj` folder in VS Code. You can ask Copilot to walk you through 
 
 ## Run locally (Windows)
 
+Use Python 3.10 or newer. Dependencies have bounded major-version ranges in `backend/requirements.txt`; this checkout was tested with Python 3.14, FastAPI 0.168, Pydantic 2.14, HTTPX 0.29, NumPy 2.5, and pytest 9. The application uses Pydantic 2 validators, so a Pydantic 1 environment is unsupported.
+
 Run these commands from the project root to create a virtual environment and install dependencies:
 
     python --version
@@ -29,6 +31,12 @@ On the first run, create a local environment file:
     notepad .env
 
 The example configuration uses mock embeddings. To use live Param 2 embeddings, change `PARAM2_MODE=mock` to `PARAM2_MODE=live` and enter an API key after `PARAM2_API_KEY=`. Keep the configured URL and model. The `.env` file is local and must never be committed or shared in chat; share API keys only through an approved secure method and only if the provider permits it.
+
+Configuration variables:
+
+- `PARAM2_MODE`: `mock` (default in `.env.example`, no network calls) or `live`.
+- `PARAM2_URL`, `PARAM2_MODEL`, `PARAM2_API_KEY`: the exact endpoint, model identifier, and key issued to the registered team. The event API's specific auth and model-alias contract still needs confirmation from the event briefing/docs.
+- `SEARCH_MIN_SIMILARITY`: initial cosine cutoff (default `0.25`). This is uncalibrated; adjust only after evaluation on fluent-speaker-reviewed relevant and no-match queries.
 
 Start the app:
 
@@ -62,13 +70,19 @@ One live-mode smoke run on 2026-12-17 returned Recall@1 1.000, Recall@3 1.000, M
 ## How it works
 React (CDN) -> FastAPI -> embedding -> cosine similarity -> ranked schemes.
 
+The frontend remains React 18 UMD files loaded from the CDN. The scheme catalog and its embedding cache are local JSON files. PostgreSQL has not been introduced; database migration is a separate phase.
+
 ## Data and freshness
 The seven-record seed links to government portals or guidelines through `source_url`; the PM-JAY senior-citizen record is based on National Health Authority guidance. Some records include a short official Hindi title or excerpt in `localized.hi`, with its own `source_url`. PM SVANidhi also includes short official-language passages in Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Manipuri, Marathi, Odia, Punjabi, Tamil, Telugu, and Urdu under `multilingual_passages`; each links to a PIB release dated 2023-06-28. Those passages help multilingual retrieval and only describe the scheme's street-vendor context; they are not current benefit guidance. Other schemes have no localized text yet, and PM SVANidhi's full detail fields remain English. `last_verified` is a recorded check date, not a guarantee that a page or policy remains current. Verify each scheme's current details at its linked official source before acting. User-facing results do not make eligibility decisions.
 
-## Model calls
-Only `backend/param2.py` calls Param 2: one call per uncached scheme and one per search. Scheme cache identity includes the configured endpoint, effective model ID, and exact embedded text, including available official language passages. No dimension override is sent by this application. Mock mode uses character trigrams (not AI) and is only a plumbing check.
+The audit validates record structure, unique IDs, required fields, URL/date formats, language codes, translation provenance/review markers, and evaluation-label references. It does not independently establish that each scheme claim is still current or that every localized passage is accurate. All localized text and multilingual passages are marked `official-source-unreviewed`: linked to an official source, but not independently reviewed by a fluent speaker in this repository. No scheme fact or translation was certified by the structural checks.
 
-For retrieval, Param 2's model card recommends the instruction `Retrieve text based on user query.` for query embeddings and no instruction for document embeddings. The live adapter follows this distinction. A cosine similarity score is a ranking signal, not a probability or accuracy percentage.
+## Model calls
+Only `backend/param2.py` calls Param 2: one call per uncached scheme and one per search. Scheme cache identity includes mode, configured endpoint, model ID, dimensions, representation version, and exact embedded text, including available official language passages. Live vectors must contain 2,048 finite, nonzero values; this application does not request truncation. Mock embeddings use character trigrams (not AI), have a separate cache namespace, and are only a plumbing check. Cache files are derived data and malformed files are rebuilt.
+
+For retrieval, Param 2's official model card documents an OpenAI-style `/v1/embeddings` request with `input` as a list, recommends the instruction `Retrieve text based on user query.` for query embeddings, and no instruction for document embeddings. The live adapter follows that format and distinction. The model card documents a 2,048-dimensional default. On 2026-12-17, one query embedding was requested using the existing live configuration; it returned one finite, nonzero 2,048-dimensional vector. This verifies that configured request/auth/model/response settings worked for that one call, not broader availability or reliability. See the [official Param 2 model card](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B).
+
+Search initially keeps a result only when cosine similarity is at least `SEARCH_MIN_SIMILARITY` (default `0.25`). This is an uncalibrated operational cutoff, not a probability or accuracy percentage. Calibrate it on reviewed relevant and no-match queries before relying on no-results behavior; the current seven-query pilot has no reviewed labels or no-match example. Users must still check the official scheme source; a similarity match never proves eligibility.
 
 Recall@k is the fraction of labeled relevant schemes retrieved in the first k positions; MRR is the reciprocal rank of the first relevant scheme; nDCG@3 discounts relevant schemes appearing lower in the top three. These are binary-label metrics in the current evaluator. The `all` metric group contains only human-reviewed development/holdout examples; unreviewed pilot metrics are isolated.
 
