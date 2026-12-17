@@ -55,12 +55,15 @@ def scheme_vectors(schemes):
                 ("Documents", "; ".join(s.get("documents", []))),
                 ("Application", s.get("application_process")),
             ]
+            for language, localized in s.get("localized", {}).items():
+                fields.append((f"Official {language} title", localized.get("title")))
+                fields.append((f"Official {language} excerpt", localized.get("summary")))
             text = "\n".join(f"{label}: {value}" for label, value in fields if value)
             identity = json.dumps(
                 {
                     "url": config.URL,
                     "model": config.MODEL or "param2-embedding",
-                    "representation": "scheme-fields-v2",
+                    "representation": "scheme-fields-v3",
                     "text": text,
                 },
                 ensure_ascii=False,

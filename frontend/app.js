@@ -6,14 +6,21 @@ const safeLink = (url, text) =>
     ? h("p", null, h("a", { href: url, target: "_blank", rel: "noreferrer" }, text))
     : null;
 
-function Card({ s, selected, onToggle, selectionLimitReached }) {
+function Card({ s, language, selected, onToggle, selectionLimitReached }) {
   const row = (label, value) =>
     h("p", null, h("strong", null, label + ": "), value || "Not verified yet. Check the official source.");
-  const summary = s.summaries.en || s.description;
+  const localized = s.localized?.[language];
+  const summary = localized?.summary || s.summaries.en || s.description;
+  const title = localized?.title || s.title;
+  const summaryLanguage = localized?.summary ? language : "en";
   return h("article", null,
-    h("h2", null, s.title),
+    h("h2", { lang: localized?.title ? language : "en" }, title),
     h("p", null, s.category + ", " + s.state),
-    h("p", { lang: "en" }, summary),
+    h("p", { lang: summaryLanguage }, summary),
+    language === "hi" && !localized?.summary &&
+      h("p", { className: "notice" }, "No official Hindi summary is available for this scheme yet; the English summary is shown."),
+    language === "hi" && localized?.summary &&
+      safeLink(localized.source_url, "Open official Hindi source"),
     h("button", {
       type: "button",
       className: "compare-toggle",
@@ -21,7 +28,7 @@ function Card({ s, selected, onToggle, selectionLimitReached }) {
       disabled: !selected && selectionLimitReached,
       onClick: () => onToggle(s.id),
     }, selected ? "Remove from comparison" : "Compare this scheme"),
-    h("details", null, h("summary", null, "Details"),
+    h("details", null, h("summary", null, "Details (English)"),
       row("Eligibility", s.eligibility),
       row("Benefits", s.benefits),
       row("Documents", s.documents.join(", ")),
@@ -70,6 +77,7 @@ function Comparison({ schemes, onClear }) {
 function App() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [languagePreference, setLanguagePreference] = useState("auto");
   const [selectedIds, setSelectedIds] = useState([]);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -101,6 +109,9 @@ function App() {
   }
 
   const selectedSchemes = (data?.results || []).filter(s => selectedIds.includes(s.id));
+  const displayLanguage = languagePreference === "auto"
+    ? (/\p{Script=Devanagari}/u.test(query) ? "hi" : "en")
+    : languagePreference;
 
   return h("main", null,
     h("h1", null, "SevaKhoj सेवाखोज"),
@@ -109,6 +120,11 @@ function App() {
       h("textarea", { rows: 3, maxLength: 500, value: query, "aria-label": "What do you need?",
         placeholder: "मुझे अपनी बेटी की पढ़ाई के लिए मदद चाहिए",
         onChange: e => setQuery(e.target.value) }),
+      h("label", { className: "language-choice" }, "Result language ",
+        h("select", { value: languagePreference, "aria-label": "Result language", onChange: e => setLanguagePreference(e.target.value) },
+          h("option", { value: "auto" }, "Auto (Devanagari → Hindi)"),
+          h("option", { value: "en" }, "English"),
+          h("option", { value: "hi" }, "Hindi"))),
       h("select", { value: category, "aria-label": "Category", onChange: e => setCategory(e.target.value) },
         h("option", { value: "" }, "All categories"),
         ["Education", "Agriculture", "Housing", "Women & Child", "Skills & Employment", "Business & Entrepreneurship", "Health"].map(c => h("option", { key: c }, c))),
@@ -117,11 +133,14 @@ function App() {
     data && data.mode === "mock" &&
       h("p", { className: "notice" }, "Test mode: sample matching only, Param 2 is not connected."),
     data &&
-      h("p", { className: "notice" }, "Scheme information is shown in English. Check the official source for authoritative details in your language."),
+      h("p", { className: "notice" }, displayLanguage === "hi"
+        ? "Param 2 finds matching schemes; it does not write or translate answers. Official Hindi excerpts are shown where available. Detailed eligibility and application fields are currently in English."
+        : "Param 2 finds matching schemes; it does not write or translate answers. Scheme details are available in English; check official sources for authoritative information."),
     data && data.total_results === 0 && h("p", null, "No schemes found. Try another category."),
     data && data.results.map(s => h(Card, {
       key: s.id,
       s,
+      language: displayLanguage,
       selected: selectedIds.includes(s.id),
       onToggle: toggleCompare,
       selectionLimitReached: selectedIds.length >= 3,

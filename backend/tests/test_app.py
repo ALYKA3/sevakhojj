@@ -28,6 +28,20 @@ def test_search():
     assert body["results"][0]["summaries"]["en"]
 
 
+def test_api_returns_official_localized_scheme_text(monkeypatch):
+    scheme = next(s for s in load_schemes() if s["id"] == "pmjay-70plus")
+    scheme["score"] = 0.9
+    monkeypatch.setattr("backend.main.search.search", lambda *args, **kwargs: [scheme])
+
+    response = client.post("/api/search", json={"query": "70+ health support"})
+
+    assert response.status_code == 200
+    localized = response.json()["results"][0]["localized"]["hi"]
+    assert localized["title"]
+    assert localized["summary"]
+    assert localized["source_url"].startswith("https://")
+
+
 def test_seed_schemes_are_source_linked():
     schemes = load_schemes()
 

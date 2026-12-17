@@ -14,6 +14,7 @@ h2{margin:0;font-size:1.3rem}
 .notice{color:var(--warn);font-weight:700}
 a{color:var(--accent)}
 .compare-toggle,.compare-clear{font-size:.9rem;padding:8px 12px}
+.language-choice{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .compare-toggle[aria-pressed="true"]{background:#17493f}
 .compare-toggle:disabled{cursor:not-allowed}
 .comparison{margin:28px 0;background:var(--card);padding:16px;border-radius:8px}

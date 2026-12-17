@@ -6,6 +6,7 @@
     "summaries": {
       "en": "Merit-based scholarship support for eligible college and university students. Check NSP for current requirements and application dates."
     },
+    "localized": {},
     "state": "All India",
     "category": "Education",
     "eligibility": "For eligible college and university students under the scheme's merit and course rules. Review the current official specifications before applying.",
@@ -26,6 +27,7 @@
     "summaries": {
       "en": "Income support for eligible farmer families. Check the official portal for eligibility, eKYC, and payment status."
     },
+    "localized": {},
     "state": "All India",
     "category": "Agriculture",
     "eligibility": "Eligible farmer families under current PM-KISAN guidelines. Exclusion criteria apply; check eligibility and status on the official portal. eKYC is mandatory for registered farmers.",
@@ -46,6 +48,13 @@
     "summaries": {
       "en": "Housing support for eligible urban households under PMAY-U 2.0. Check official guidelines for component-specific eligibility and application steps."
     },
+    "localized": {
+      "hi": {
+        "title": "प्रधानमंत्री आवास योजना–शहरी 2.0",
+        "summary": "पात्र लाभार्थियों / परिवारों को किफायती लागत पर आवास के निर्माण, खरीद या किराए के लिए केंद्रीय सहायता।",
+        "source_url": "https://pmay-urban.gov.in/uploads/guidelines/Operational-Guidelines-of-PMAY-U-2-Hindi.pdf"
+      }
+    },
     "state": "All India",
     "category": "Housing",
     "eligibility": "For eligible urban households under PMAY-U 2.0. Component-specific conditions apply; confirm them in the current official guidelines and with the relevant local authority.",
@@ -64,6 +73,13 @@
     "description": "A scheme for eligible adult women in poor households to obtain a deposit-free LPG connection. Applicants can ask for help with a new household cooking-gas connection.",
     "summaries": {
       "en": "Deposit-free LPG connection support for eligible adult women from poor households. Check the official PMUY portal for current eligibility and application steps."
+    },
+    "localized": {
+      "hi": {
+        "title": "प्रधानमंत्री उज्ज्वला योजना (PMUY)",
+        "summary": "गरीब परिवार से संबन्धित एक ऐसी वयस्क महिला जिसके घर में एलपीजी कनैक्शन नहीं हो, वह उज्ज्वला 2.0 योजना के अंतर्गत पात्र मानी जाएगी।",
+        "source_url": "https://pmuy.gov.in/hi/faq.html"
+      }
     },
     "state": "All India",
     "category": "Women & Child",
@@ -89,6 +105,13 @@
     "summaries": {
       "en": "Support for eligible traditional artisans and craftspeople, including training, toolkit assistance, credit and market access. Check the official scheme portal for the covered trades and current conditions."
     },
+    "localized": {
+      "hi": {
+        "title": "पीएम विश्वकर्मा",
+        "summary": "पीएम विश्वकर्मा प्रमाण पत्र और आईडी कार्ड के माध्यम से कारीगरों और शिल्पकारों को मान्यता।",
+        "source_url": "https://msme.gov.in/sites/default/files/MSME-Schemes-Booklet-Hindi.pdf"
+      }
+    },
     "state": "All India",
     "category": "Skills & Employment",
     "eligibility": "For eligible artisans and craftspeople working with hands and tools in one of the 18 notified trades. Minimum age is 18; family and other scheme restrictions apply. Confirm the current rules in the official guidelines.",
@@ -112,6 +135,12 @@
     "summaries": {
       "en": "Working-capital loans for eligible street vendors, with progressive loan tranches and repayment-linked incentives. These are loans, not grants; check current eligibility and terms on the official portal."
     },
+    "localized": {
+      "hi": {
+        "title": "प्रधानमंत्री रेहड़ी-पटरी विक्रेता आत्मनिर्भर निधि (पीएम स्वनिधि)",
+        "source_url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/dec/doc20251220739801.pdf"
+      }
+    },
     "state": "All India",
     "category": "Business & Entrepreneurship",
     "eligibility": "For eligible street vendors. A valid Certificate of Vending or Letter of Recommendation and other scheme verification may be required. Check current coverage and lending rules with the official portal or Urban Local Body.",
@@ -132,6 +161,13 @@
     "description": "Health coverage under Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB PM-JAY) for senior citizens aged 70 and above. The National Health Authority says eligibility for this senior-citizen expansion is based on age, regardless of economic status.",
     "summaries": {
       "en": "PM-JAY health-cover information for people aged 70 and above. Check enrolment and current coverage details on the National Health Authority portal."
+    },
+    "localized": {
+      "hi": {
+        "title": "आयुष्मान भारत PM-JAY: 70 वर्ष या उससे अधिक आयु के वरिष्ठ नागरिक",
+        "summary": "70 वर्ष और उससे अधिक उम्र के सभी वरिष्ठ नागरिक, चाहे उनकी सामाजिक-आर्थिक स्थिति कुछ भी हो, एबी पीएम-जेएवाई का लाभ उठाने के पात्र होंगे।",
+        "source_url": "https://nha.gov.in/img/resources/Press_Release_hi.pdf"
+      }
     },
     "state": "All India",
     "category": "Health",

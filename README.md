@@ -3,7 +3,7 @@ Multilingual government-scheme search (BharatGen Embeddathon 2026).
 
 **Status:** prototype. The seed includes seven nationally available schemes with official source links. Live Param 2 calls require `PARAM2_API_KEY` in `.env`; the endpoint and model are preconfigured.
 
-Search accepts English and Param 2 Embedding's 22 supported Indian languages. Scheme details are currently shown in English; no non-English scheme summaries are considered reviewed. Confirm eligibility and application details against the official source.
+Search accepts English and Param 2 Embedding's 22 supported Indian languages. The result-language selector can show official Hindi excerpts where the catalog has them; other summaries fall back to English. Full eligibility, benefits, and application fields remain English. The Hindi excerpts are short passages copied from linked government sources, not generated translations. Confirm details against the official source.
 
 ## Frontend teammate setup (Windows)
 
@@ -63,10 +63,10 @@ One live-mode smoke run on 2026-12-17 returned Recall@1 1.000, Recall@3 1.000, M
 React (CDN) -> FastAPI -> embedding -> cosine similarity -> ranked schemes.
 
 ## Data and freshness
-The seven-record seed links to government portals or guidelines through `source_url`; the PM-JAY senior-citizen record is based on National Health Authority guidance. `last_verified` is a recorded check date, not a guarantee that a page or policy remains current. Verify each scheme's current details at its linked official source before acting. User-facing results do not make eligibility decisions.
+The seven-record seed links to government portals or guidelines through `source_url`; the PM-JAY senior-citizen record is based on National Health Authority guidance. Some records include a short official Hindi title or excerpt in `localized.hi`, with its own `source_url`. These excerpts are not complete translations: two schemes have no localized text yet, and PM SVANidhi currently has a Hindi title but no Hindi summary. Full detail fields remain English. `last_verified` is a recorded check date, not a guarantee that a page or policy remains current. Verify each scheme's current details at its linked official source before acting. User-facing results do not make eligibility decisions.
 
 ## Model calls
-Only `backend/param2.py` calls Param 2: one call per uncached scheme and one per search. Scheme cache identity includes the configured endpoint, effective model ID, and exact embedded text. No dimension override is sent by this application. Mock mode uses character trigrams (not AI) and is only a plumbing check.
+Only `backend/param2.py` calls Param 2: one call per uncached scheme and one per search. Scheme cache identity includes the configured endpoint, effective model ID, and exact embedded text, including available official Hindi excerpts. No dimension override is sent by this application. Mock mode uses character trigrams (not AI) and is only a plumbing check.
 
 For retrieval, Param 2's model card recommends the instruction `Retrieve text based on user query.` for query embeddings and no instruction for document embeddings. The live adapter follows this distinction. A cosine similarity score is a ranking signal, not a probability or accuracy percentage.
 

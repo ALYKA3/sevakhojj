@@ -56,12 +56,14 @@ def test_scheme_embedding_text_includes_searchable_details(monkeypatch, tmp_path
         "id": "scheme-1", "title": "Title", "category": "Health", "state": "All India",
         "description": "Overview", "eligibility": "Age 70 or above", "benefits": "Hospital cover",
         "documents": ["Aadhaar"], "application_process": "Apply online",
+        "localized": {"hi": {"title": "आधिकारिक हिंदी नाम", "summary": "आधिकारिक हिंदी अंश"}},
     }])
 
     assert len(captured) == 1
     for field in ("Scheme: Title", "Category: Health", "Coverage: All India", "Overview: Overview",
                   "Eligibility: Age 70 or above", "Benefits: Hospital cover", "Documents: Aadhaar",
-                  "Application: Apply online"):
+                  "Application: Apply online", "Official hi title: आधिकारिक हिंदी नाम",
+                  "Official hi excerpt: आधिकारिक हिंदी अंश"):
         assert field in captured[0]
 
 
@@ -87,7 +89,7 @@ def test_invalid_cached_vector_is_recomputed(monkeypatch, tmp_path):
     scheme = {"id": "scheme", "title": "Verified title"}
     identity_text = "Scheme: Verified title"
     identity = json.dumps({"url": config.URL, "model": config.MODEL,
-                           "representation": "scheme-fields-v2", "text": identity_text},
+                           "representation": "scheme-fields-v3", "text": identity_text},
                           ensure_ascii=False, sort_keys=True)
     key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
     cache_path.write_text(json.dumps({key: [float("inf"), 0.0]}), encoding="utf-8")
