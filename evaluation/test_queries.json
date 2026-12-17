@@ -5,7 +5,8 @@
     "language": "en",
     "type": "same-language",
     "language_pair": "en->en",
-    "label_review": "unverified"
+    "label_review": "unverified",
+    "split": "pilot"
   },
   {
     "id": "q2",
@@ -13,7 +14,8 @@
     "language": "hi",
     "type": "cross-language",
     "language_pair": "hi->en",
-    "label_review": "unverified"
+    "label_review": "unverified",
+    "split": "pilot"
   },
   {
     "id": "q3",
@@ -21,7 +23,8 @@
     "language": "mr",
     "type": "cross-language",
     "language_pair": "mr->en",
-    "label_review": "unverified"
+    "label_review": "unverified",
+    "split": "pilot"
   },
   {
     "id": "q4",
@@ -29,7 +32,8 @@
     "language": "hi",
     "type": "cross-language",
     "language_pair": "hi->en",
-    "label_review": "unverified"
+    "label_review": "unverified",
+    "split": "pilot"
   },
   {
     "id": "q5",
@@ -37,7 +41,8 @@
     "language": "hi",
     "type": "cross-language",
     "language_pair": "hi->en",
-    "label_review": "unverified"
+    "label_review": "unverified",
+    "split": "pilot"
   },
   {
     "id": "q6",
@@ -45,6 +50,16 @@
     "language": "mr",
     "type": "cross-language",
     "language_pair": "mr->en",
-    "label_review": "unverified"
+    "label_review": "unverified",
+    "split": "pilot"
+  },
+  {
+    "id": "q7",
+    "query": "मेरे माता-पिता 70 साल से बड़े हैं और अस्पताल के इलाज के लिए सरकारी स्वास्थ्य सहायता चाहिए",
+    "language": "hi",
+    "type": "cross-language",
+    "language_pair": "hi->en",
+    "label_review": "unverified",
+    "split": "pilot"
   }
 ]

@@ -1,0 +1,70 @@
+﻿query_id,query_language_code,query_language_name,query_type,query_text,relevant_scheme_ids_semicolon_separated,reviewed_by,reviewed_at,label_review,split,notes
+,en,English,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,en,English,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,en,English,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,as,Assamese,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,as,Assamese,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,as,Assamese,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,bn,Bengali,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,bn,Bengali,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,bn,Bengali,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,brx,Bodo,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,brx,Bodo,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,brx,Bodo,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,doi,Dogri,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,doi,Dogri,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,doi,Dogri,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,gu,Gujarati,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,gu,Gujarati,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,gu,Gujarati,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,hi,Hindi,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,hi,Hindi,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,hi,Hindi,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,kn,Kannada,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,kn,Kannada,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,kn,Kannada,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ks,Kashmiri,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ks,Kashmiri,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ks,Kashmiri,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,kok,Konkani,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,kok,Konkani,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,kok,Konkani,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mai,Maithili,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mai,Maithili,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mai,Maithili,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ml,Malayalam,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ml,Malayalam,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ml,Malayalam,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mni,Manipuri (Meitei),cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mni,Manipuri (Meitei),paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mni,Manipuri (Meitei),no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mr,Marathi,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mr,Marathi,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,mr,Marathi,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ne,Nepali,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ne,Nepali,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ne,Nepali,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,or,Odia,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,or,Odia,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,or,Odia,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,pa,Punjabi,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,pa,Punjabi,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,pa,Punjabi,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sa,Sanskrit,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sa,Sanskrit,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sa,Sanskrit,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sat,Santali,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sat,Santali,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sat,Santali,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sd,Sindhi,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sd,Sindhi,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,sd,Sindhi,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ta,Tamil,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ta,Tamil,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ta,Tamil,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,te,Telugu,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,te,Telugu,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,te,Telugu,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ur,Urdu,cross-language need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ur,Urdu,paraphrase or code-mixed need,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.
+,ur,Urdu,no-relevant-result query,,,,,unverified,pilot,Fill and have a fluent speaker review; do not score until label_review=human-reviewed and split=dev or holdout.

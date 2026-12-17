@@ -13,3 +13,14 @@ article{background:var(--card);border-left:6px solid var(--accent);padding:16px;
 h2{margin:0;font-size:1.3rem}
 .notice{color:var(--warn);font-weight:700}
 a{color:var(--accent)}
+.compare-toggle,.compare-clear{font-size:.9rem;padding:8px 12px}
+.compare-toggle[aria-pressed="true"]{background:#17493f}
+.compare-toggle:disabled{cursor:not-allowed}
+.comparison{margin:28px 0;background:var(--card);padding:16px;border-radius:8px}
+.comparison-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.comparison-heading h2{font-size:1.5rem}
+.table-scroll{overflow-x:auto;border:1px solid #cbd5dc;border-radius:6px}
+table{border-collapse:collapse;min-width:640px;width:100%;background:#fff}
+th,td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid #d9e0e5}
+thead th{background:#eaf1f2}
+tbody th{min-width:130px}

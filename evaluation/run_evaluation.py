@@ -9,6 +9,7 @@ from backend import config, param2, search
 from evaluation.metrics import ndcg_at_k, recall_at_k, reciprocal_rank
 
 HERE = Path(__file__).parent
+REVIEWED = "human-reviewed"
 
 
 def read(name):
@@ -23,6 +24,18 @@ def evaluate():
         raise ValueError("Duplicate query ids in test_queries.json")
     if set(query_ids) != set(truth):
         raise ValueError("Query ids and ground-truth ids do not match")
+    for query in queries:
+        status = query.get("label_review", "unverified")
+        split = query.get("split")
+        if status not in ("unverified", REVIEWED):
+            raise ValueError(f"Invalid label_review for {query['id']}: {status}")
+        if status == REVIEWED:
+            if split not in ("dev", "holdout"):
+                raise ValueError(f"Human-reviewed query {query['id']} must have split dev or holdout")
+            if not query.get("reviewed_by"):
+                raise ValueError(f"Human-reviewed query {query['id']} must record reviewed_by")
+        elif split != "pilot":
+            raise ValueError(f"Unverified query {query['id']} must use split pilot")
 
     scheme_ids = {s["id"] for s in search.load_schemes()}
     for query_id, relevant in truth.items():
@@ -32,7 +45,16 @@ def evaluate():
         if unknown:
             raise ValueError(f"Unknown scheme ids for {query_id}: {sorted(unknown)}")
 
+    indexing_started = time.perf_counter()
+    indexing_error = None
+    try:
+        search.scheme_vectors(search.load_schemes())
+    except param2.EmbeddingError as exc:
+        indexing_error = type(exc).__name__
+    indexing_latency_ms = round((time.perf_counter() - indexing_started) * 1000, 2)
+
     groups, rows = defaultdict(list), []
+    reviewed_rows, pilot_rows = [], []
     for query in queries:
         query_id = query["id"]
         relevant = truth[query_id]
@@ -60,18 +82,27 @@ def evaluate():
         }
         rows.append(row)
 
-        group_names = ["all", f"language:{query['language']}", f"type:{query['type']}"]
+        is_reviewed = query.get("label_review") == REVIEWED
+        target_rows = reviewed_rows if is_reviewed else pilot_rows
+        target_rows.append(row)
+        group_names = (["all", f"language:{query['language']}", f"type:{query['type']}"]
+                       if is_reviewed else ["unreviewed_pilot"])
         if "language_pair" in query:
-            group_names.append(f"language_pair:{query['language_pair']}")
-        group_names.append(f"label_review:{query.get('label_review', 'unrecorded')}")
-        group_names.append(f"split:{query.get('split', 'unassigned')}")
+            if is_reviewed:
+                group_names.append(f"language_pair:{query['language_pair']}")
+        if is_reviewed:
+            split = query.get("split")
+            group_names.append(f"split:{split}")
+            group_names.append(f"label_review:{REVIEWED}")
         for group_name in group_names:
             groups[group_name].append(row)
 
-    summary = {}
-    for group_name, group_rows in groups.items():
-        summary[group_name] = {
+    def summarize(group_rows):
+        if not group_rows:
+            return {"n": 0, "metrics_available": False}
+        return {
             "n": len(group_rows),
+            "metrics_available": True,
             **{
                 metric: round(statistics.mean(row[metric] for row in group_rows), 3)
                 for metric in ("recall1", "recall3", "mrr", "ndcg3")
@@ -84,7 +115,21 @@ def evaluate():
             ),
         }
 
-    output = {"mode": config.MODE, "summary": summary, "queries": rows}
+    summary = {}
+    for group_name, group_rows in groups.items():
+        summary[group_name] = summarize(group_rows)
+
+    summary.setdefault("all", summarize(reviewed_rows))
+    summary.setdefault("unreviewed_pilot", summarize(pilot_rows))
+
+    output = {
+        "mode": config.MODE,
+        "indexing_latency_ms": indexing_latency_ms,
+        "indexing_error": indexing_error,
+        "quality_evidence": "human-reviewed labels only; unreviewed metrics are pilot checks",
+        "summary": summary,
+        "queries": rows,
+    }
     (HERE / "results" / f"{config.MODE}.json").write_text(
         json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8"
     )

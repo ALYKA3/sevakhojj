@@ -69,7 +69,10 @@ def embed_live(text, *, is_query=False):
         )
     ):
         raise EmbeddingError("Param 2 returned an invalid embedding")
-    return [float(value) for value in embedding]
+    vector = [float(value) for value in embedding]
+    if not any(value != 0 for value in vector):
+        raise EmbeddingError("Param 2 returned a zero embedding")
+    return vector
 
 
 def embed(text, *, is_query: bool = False):

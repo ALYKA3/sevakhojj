@@ -125,5 +125,24 @@
     "application_url": "https://pmsvanidhi.mohua.gov.in/",
     "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2267102&lang=1&reg=3",
     "last_verified": "2026-12-17"
+  },
+  {
+    "id": "pmjay-70plus",
+    "title": "Ayushman Bharat PM-JAY: Senior Citizens Aged 70 and Above",
+    "description": "Health coverage under Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB PM-JAY) for senior citizens aged 70 and above. The National Health Authority says eligibility for this senior-citizen expansion is based on age, regardless of economic status.",
+    "summaries": {
+      "en": "PM-JAY health-cover information for people aged 70 and above. Check enrolment and current coverage details on the National Health Authority portal."
+    },
+    "state": "All India",
+    "category": "Health",
+    "eligibility": "For Indian senior citizens aged 70 years or above, irrespective of income, as stated in the National Health Authority FAQ. Aadhaar-based e-KYC is required for enrolment. Verify current rules and beneficiary status with NHA.",
+    "benefits": "Up to ₹5 lakh annual health cover subject to PM-JAY rules. The cover arrangement differs for seniors in families already covered by PM-JAY; confirm the exact applicable limit in the official NHA FAQ before relying on it.",
+    "documents": [
+      "Aadhaar for age verification and Aadhaar-based e-KYC, as stated in the NHA FAQ"
+    ],
+    "application_process": "Check eligibility and enrol through the official NHA beneficiary portal or Ayushman App. See the current NHA FAQ for enrolment details.",
+    "application_url": "https://beneficiary.nha.gov.in/",
+    "source_url": "https://nha.gov.in/img/resources/English_FAQs_related_to_the_benefits_for_senior_citizens.pdf",
+    "last_verified": "2026-12-17"
   }
 ]

@@ -78,3 +78,22 @@ def test_embed_live_wraps_invalid_response(monkeypatch):
 
     with pytest.raises(param2.EmbeddingError, match="missing data"):
         param2.embed("नमस्ते", is_query=True)
+
+
+def test_embed_live_rejects_zero_vector(monkeypatch):
+    monkeypatch.setattr(config, "MODE", "live")
+    monkeypatch.setattr(config, "URL", "https://embedding.example/v1")
+    monkeypatch.setattr(config, "MODEL", "param2-embedding")
+    monkeypatch.setattr(config, "API_KEY", "test-key")
+    monkeypatch.setattr(
+        param2.httpx,
+        "post",
+        lambda *args, **kwargs: httpx.Response(
+            200,
+            json={"data": [{"embedding": [0.0, 0.0]}]},
+            request=httpx.Request("POST", "https://embedding.example/v1"),
+        ),
+    )
+
+    with pytest.raises(param2.EmbeddingError, match="zero embedding"):
+        param2.embed("नमस्ते", is_query=True)

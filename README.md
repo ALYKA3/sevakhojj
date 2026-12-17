@@ -1,7 +1,7 @@
 # SevaKhoj
 Multilingual government-scheme search (BharatGen Embeddathon 2026).
 
-**Status:** prototype. The seed includes six nationally available schemes with official source links. Live Param 2 calls require `PARAM2_API_KEY` in `.env`; the endpoint and model are preconfigured.
+**Status:** prototype. The seed includes seven nationally available schemes with official source links. Live Param 2 calls require `PARAM2_API_KEY` in `.env`; the endpoint and model are preconfigured.
 
 Search accepts English and Param 2 Embedding's 22 supported Indian languages. Scheme details are currently shown in English; no non-English scheme summaries are considered reviewed. Confirm eligibility and application details against the official source.
 
@@ -53,24 +53,24 @@ After making frontend changes, review them, then commit and push:
     .\.venv\Scripts\python.exe -m pytest backend\tests
     $env:PARAM2_MODE = 'mock'; .\.venv\Scripts\python.exe -m evaluation.run_evaluation
 
-The evaluator checks query/label IDs against the catalog and reports Recall@1, Recall@3, MRR, nDCG@3, mean latency, errors, and counts by language, language pair, query type, and split. The six current examples have unverified labels, no held-out split, and no no-result cases; they are smoke-test candidates, not evidence of general retrieval quality. Review labels with fluent speakers and add held-out examples before making quality claims. Generated result files are local and ignored by Git.
+The evaluator checks query/label IDs against the catalog and reports Recall@1, Recall@3, MRR, nDCG@3, query latency, index-build latency, errors, and counts by language, language pair, query type, and split. Only records marked `label_review: human-reviewed` with `split: dev` or `split: holdout` and a `reviewed_by` value contribute to quality metrics. Unreviewed records appear only under `unreviewed_pilot`, so pilot results are not presented as accuracy evidence. The seven current examples are unverified and only cover English, Hindi, and Marathi. Use `evaluation/language_review_template.csv` to coordinate fluent-speaker review; blank template rows are not evaluation examples. Generated result files are local and ignored by Git.
 
 ### Evaluation snapshot (2026-12-17)
 
-One live-mode run returned Recall@1 1.000, Recall@3 1.000, MRR 1.000, and nDCG@3 1.000 across six queries; mean latency was 320.29 ms, with zero request errors. The sample was 1 English, 3 Hindi, and 2 Marathi queries (five cross-language pairs to English, one English-to-English). Every label is marked unverified; there is no held-out or no-result query. Treat these numbers only as a tiny, unreviewed smoke test—not semantic accuracy or broad language coverage. Live evaluation must only be run with approved event API access.
+One live-mode smoke run on 2026-12-17 returned Recall@1 1.000, Recall@3 1.000, MRR 1.000, and nDCG@3 1.000 across seven queries; mean query latency was 184.27 ms and warm-cache indexing was 11.55 ms, with zero request errors. The sample was 1 English, 4 Hindi, and 2 Marathi queries (six cross-language pairs to English, one English-to-English). Every label is unverified; there is no held-out or no-result query. Treat these as tiny pilot checks, not semantic accuracy or broad language coverage. Live evaluation must only be run with approved event API access.
 
 ## How it works
 React (CDN) -> FastAPI -> embedding -> cosine similarity -> ranked schemes.
 
 ## Data and freshness
-The six-record seed points to official scheme portals or guidelines through `source_url`; `last_verified` is a recorded check date, not a guarantee that a page or policy remains current. Existing scheme claims were not independently re-verified in this work, and no new records were added. Verify details on the linked official source before acting.
+The seven-record seed links to government portals or guidelines through `source_url`; the PM-JAY senior-citizen record is based on National Health Authority guidance. `last_verified` is a recorded check date, not a guarantee that a page or policy remains current. Verify each scheme's current details at its linked official source before acting. User-facing results do not make eligibility decisions.
 
 ## Model calls
 Only `backend/param2.py` calls Param 2: one call per uncached scheme and one per search. Scheme cache identity includes the configured endpoint, effective model ID, and exact embedded text. No dimension override is sent by this application. Mock mode uses character trigrams (not AI) and is only a plumbing check.
 
 For retrieval, Param 2's model card recommends the instruction `Retrieve text based on user query.` for query embeddings and no instruction for document embeddings. The live adapter follows this distinction. A cosine similarity score is a ranking signal, not a probability or accuracy percentage.
 
-Recall@k is the fraction of labeled relevant schemes retrieved in the first k positions; MRR is the reciprocal rank of the first relevant scheme; nDCG@3 discounts relevant schemes appearing lower in the top three. These are binary-label metrics in the current evaluator.
+Recall@k is the fraction of labeled relevant schemes retrieved in the first k positions; MRR is the reciprocal rank of the first relevant scheme; nDCG@3 discounts relevant schemes appearing lower in the top three. These are binary-label metrics in the current evaluator. The `all` metric group contains only human-reviewed development/holdout examples; unreviewed pilot metrics are isolated.
 
 ## Improving retrieval quality
 - Keep the corpus accurate and focused: use official scheme titles, clear descriptions, eligibility, benefits and relevant application terms, each checked against the source.
@@ -78,9 +78,11 @@ Recall@k is the fraction of labeled relevant schemes retrieved in the first k po
 - Fix mislabeled or weak examples before changing ranking logic. Compare each change on the same labeled set and keep a separate holdout set for final reporting.
 - Do not treat mock-mode scores as semantic-search results. Run live evaluation only with permitted event API access and report actual results and limitations.
 
+Users can select two or three retrieved schemes and compare the catalog's verified fields side by side. Comparison is a convenience view only and does not assess eligibility.
+
 ## Before submitting
 - [ ] Verify the live endpoint contract and confirm embedding caching is allowed
 - [x] Replace sample records with official-source-linked scheme records and verification dates
-- [ ] Review the six existing labels and build separate development and held-out sets
+- [ ] Have fluent speakers review all seven pilot labels, then build separate development and held-out sets
 - [x] Add Recall@1, Recall@3, MRR, nDCG@3, latency, and grouped evaluation reporting
 - [ ] Add dataset credits to the records
