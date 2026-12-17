@@ -1,10 +1,12 @@
 """Run from the project root: python -m evaluation.run_evaluation"""
 import json
+import statistics
+import time
 from collections import defaultdict
 from pathlib import Path
 
-from backend import config, search
-from evaluation.metrics import hit_at_k, recall_at_k, reciprocal_rank
+from backend import config, param2, search
+from evaluation.metrics import ndcg_at_k, recall_at_k, reciprocal_rank
 
 HERE = Path(__file__).parent
 
@@ -13,19 +15,84 @@ def read(name):
     return json.loads((HERE / name).read_text(encoding="utf-8"))
 
 
-truth, groups, rows = read("ground_truth.json"), defaultdict(list), []
-for q in read("test_queries.json"):
-    ranked = [r["id"] for r in search.search(q["query"], top_k=10)]
-    rel = truth[q["id"]]
-    m = {"top1": hit_at_k(ranked, rel, 1), "hit3": hit_at_k(ranked, rel, 3),
-         "recall3": recall_at_k(ranked, rel, 3), "mrr": reciprocal_rank(ranked, rel)}
-    rows.append({**q, "ranked": ranked, **m})
-    for g in ("all", q["language"], q["type"]):
-        groups[g].append(m)
+def evaluate():
+    truth = read("ground_truth.json")
+    queries = read("test_queries.json")
+    query_ids = [q["id"] for q in queries]
+    if len(query_ids) != len(set(query_ids)):
+        raise ValueError("Duplicate query ids in test_queries.json")
+    if set(query_ids) != set(truth):
+        raise ValueError("Query ids and ground-truth ids do not match")
 
-summary = {g: {"n": len(ms), **{k: round(sum(m[k] for m in ms) / len(ms), 3) for k in ms[0]}}
-           for g, ms in groups.items()}
-(HERE / "results" / f"{config.MODE}.json").write_text(
-    json.dumps({"summary": summary, "queries": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
-print("MODE:", config.MODE, "(mock numbers are meaningless)" if config.MODE == "mock" else "")
-print(json.dumps(summary, indent=2))
+    scheme_ids = {s["id"] for s in search.load_schemes()}
+    for query_id, relevant in truth.items():
+        if not isinstance(relevant, list) or len(relevant) != len(set(relevant)):
+            raise ValueError(f"Invalid relevant scheme ids for {query_id}")
+        unknown = set(relevant) - scheme_ids
+        if unknown:
+            raise ValueError(f"Unknown scheme ids for {query_id}: {sorted(unknown)}")
+
+    groups, rows = defaultdict(list), []
+    for query in queries:
+        query_id = query["id"]
+        relevant = truth[query_id]
+        started = time.perf_counter()
+        error = None
+        try:
+            ranked = [result["id"] for result in search.search(query["query"], top_k=10)]
+        except param2.EmbeddingError as exc:
+            ranked = []
+            error = type(exc).__name__
+        latency_ms = (time.perf_counter() - started) * 1000
+        metrics = {
+            "recall1": recall_at_k(ranked, relevant, 1),
+            "recall3": recall_at_k(ranked, relevant, 3),
+            "mrr": reciprocal_rank(ranked, relevant),
+            "ndcg3": ndcg_at_k(ranked, relevant, 3),
+        }
+        row = {
+            **query,
+            "ranked": ranked,
+            **metrics,
+            "latency_ms": round(latency_ms, 2),
+            "error": error,
+            "no_relevant_schemes": not relevant,
+        }
+        rows.append(row)
+
+        group_names = ["all", f"language:{query['language']}", f"type:{query['type']}"]
+        if "language_pair" in query:
+            group_names.append(f"language_pair:{query['language_pair']}")
+        group_names.append(f"label_review:{query.get('label_review', 'unrecorded')}")
+        group_names.append(f"split:{query.get('split', 'unassigned')}")
+        for group_name in group_names:
+            groups[group_name].append(row)
+
+    summary = {}
+    for group_name, group_rows in groups.items():
+        summary[group_name] = {
+            "n": len(group_rows),
+            **{
+                metric: round(statistics.mean(row[metric] for row in group_rows), 3)
+                for metric in ("recall1", "recall3", "mrr", "ndcg3")
+            },
+            "errors": sum(row["error"] is not None for row in group_rows),
+            "mean_latency_ms": round(statistics.mean(row["latency_ms"] for row in group_rows), 2),
+            "no_relevant_queries": sum(row["no_relevant_schemes"] for row in group_rows),
+            "results_for_no_relevant_queries": sum(
+                row["no_relevant_schemes"] and bool(row["ranked"]) for row in group_rows
+            ),
+        }
+
+    output = {"mode": config.MODE, "summary": summary, "queries": rows}
+    (HERE / "results" / f"{config.MODE}.json").write_text(
+        json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print("MODE:", config.MODE, "(mock numbers are plumbing checks, not semantic results)"
+          if config.MODE == "mock" else "")
+    print(json.dumps(summary, indent=2))
+    return output
+
+
+if __name__ == "__main__":
+    evaluate()

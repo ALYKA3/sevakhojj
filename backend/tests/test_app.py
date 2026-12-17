@@ -36,6 +36,7 @@ def test_seed_schemes_are_source_linked():
     assert all(scheme["source_url"].startswith("https://") for scheme in schemes)
     assert all(scheme["last_verified"] for scheme in schemes)
     assert all("en" in scheme["summaries"] for scheme in schemes)
+    assert all(set(scheme["summaries"]) == {"en"} for scheme in schemes)
 
 
 def test_blank_query():
