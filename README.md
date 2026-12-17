@@ -79,6 +79,8 @@ The latest seven-query live pilot used the checked-in JSON catalog and local emb
 
 The live FastAPI UI was also exercised against Neon: a code-mixed farming query returned PM-KISAN first; a Bengali housing query returned PMAY-U 2.0 first; and the empty API query was rejected with HTTP 422. An unrelated “gaming laptop” query returned five schemes, so live no-result behavior **failed**. These individual queries have no human-reviewed relevance labels. The two TestClient timing samples (about 7.6 s for Hindi and 6.1 s for Bengali) include client and connection startup and are not clean endpoint latency measurements; no P95 or component-level timing has been measured.
 
+The team reports manually entering test queries in all 22 supported languages. No per-language query/result log or relevance labels were provided, so this records input coverage only; it does not establish that results were relevant or that all 22 languages work reliably.
+
 ### Demonstration queries and evidence
 
 No query in the checked-in evaluation set has a human-verified expected scheme. The IDs below are tentative labels from the existing pilot, not verified answers. For a demo, show the observed first result and explain that users must confirm details at the linked official source.
@@ -188,3 +190,14 @@ Users can select two or three retrieved schemes and compare the catalog's verifi
 - [ ] Check GitHub Actions secret names/settings in repository settings; local source review cannot inspect or attest to those hosted settings.
 
 **Submission readiness: Not ready.** The live path and basic UI work, but the observed false-positive result for an unrelated query is a release blocker. The 440 multilingual rows are blank review slots, not tests; 0/22 languages have reviewed evaluation coverage. No no-result calibration or independent reviewer sign-off is available. Fixing the ranking cutoff now would be arbitrary and risks hiding relevant schemes.
+
+## Vercel deployment
+
+The app is a single FastAPI deployment: it serves the React 18 CDN frontend and `/api/*` routes from the same origin. Vercel loads `backend.main:app` using the root `pyproject.toml`; root `requirements.txt` lists only the runtime dependencies. Set these environment variables in the Vercel project before deploying:
+
+- `PARAM2_MODE=live`
+- `PARAM2_URL` and `PARAM2_MODEL` using the exact values issued for the event API
+- `PARAM2_API_KEY` as a Vercel secret
+- `DATABASE_URL` using the Neon pooled connection string
+
+`DATABASE_URL_UNPOOLED` is only needed for running Alembic migrations; don't configure or use it at request time unless the deployment process explicitly runs migrations. Never put secrets in frontend code, Git, a public issue, or a deployment bundle; `.vercelignore` excludes local env files. After deployment, verify `/api/health`, a live search, and an irrelevant-query no-results case. The current prototype's no-results behavior previously failed for an unrelated query, so deployment alone does not resolve that retrieval-quality limitation.

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.neon
+.venv
+.vscode
+.git
+.codex
+.agents
+.pytest_cache
+__pycache__
