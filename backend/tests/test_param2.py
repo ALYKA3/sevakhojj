@@ -34,8 +34,31 @@ def test_embed_live_uses_configured_request(monkeypatch):
     assert captured["json"] == {
         "model": "param2-embedding",
         "input": "नमस्ते",
+        "instruction": "Retrieve text based on user query.",
     }
     assert captured["timeout"] == 30.0
+
+
+def test_embed_live_does_not_instruct_documents(monkeypatch):
+    monkeypatch.setattr(config, "MODE", "live")
+    monkeypatch.setattr(config, "URL", "https://embedding.example/v1")
+    monkeypatch.setattr(config, "MODEL", "param2-embedding")
+    monkeypatch.setattr(config, "API_KEY", "test-key")
+    captured = {}
+
+    def fake_post(url, *, headers, json, timeout):
+        captured.update(json=json)
+        return httpx.Response(
+            200,
+            json={"data": [{"embedding": [0.012, -0.034]}]},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(param2.httpx, "post", fake_post)
+
+    param2.embed("Scheme text", is_query=False)
+
+    assert "instruction" not in captured["json"]
 
 
 def test_embed_live_wraps_invalid_response(monkeypatch):
