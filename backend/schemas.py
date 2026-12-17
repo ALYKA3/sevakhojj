@@ -21,6 +21,7 @@ class Scheme(BaseModel):
     description: str
     summaries: dict[str, str]
     localized: dict[str, dict[str, str]] = {}
+    multilingual_passages: dict[str, dict[str, str]] = {}
     eligibility: str | None = None
     benefits: str | None = None
     documents: list[str] = []
