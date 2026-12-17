@@ -1,8 +1,7 @@
 from logging.config import fileConfig
-import os
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import create_engine, pool
 
 from backend import config
 from backend.models import Base
@@ -10,7 +9,7 @@ from backend.models import Base
 alembic_config = context.config
 if alembic_config.config_file_name:
     fileConfig(alembic_config.config_file_name)
-alembic_config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL", config.DATABASE_URL).replace("%", "%%"))
+alembic_config.set_main_option("sqlalchemy.url", config.DATABASE_URL.replace("%", "%%"))
 target_metadata = Base.metadata
 
 
@@ -22,8 +21,8 @@ def run_migrations_offline():
 
 
 def run_migrations_online():
-    connectable = engine_from_config(alembic_config.get_section(alembic_config.config_ini_section),
-                                     prefix="sqlalchemy.", poolclass=pool.NullPool)
+    connectable = create_engine(config.DATABASE_URL, poolclass=pool.NullPool,
+                                connect_args=config.DATABASE_CONNECT_ARGS)
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():

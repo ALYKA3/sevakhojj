@@ -6,4 +6,4 @@ pydantic>=2.7,<3.0
 pytest>=8,<10
 SQLAlchemy>=2.0,<2.1
 alembic>=1.13,<2.0
-psycopg[binary]>=3.2,<4.0
+pg8000>=1.31,<2.0

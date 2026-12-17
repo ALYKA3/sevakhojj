@@ -16,6 +16,9 @@ def make_engine(url: str | None = None):
         options = {"pool_pre_ping": True, "connect_args": {"check_same_thread": False}}
         if database_url.endswith(":memory:"):
             options["poolclass"] = StaticPool
+    connect_args = config.DATABASE_CONNECT_ARGS if database_url == config.DATABASE_URL else {}
+    if connect_args:
+        options["connect_args"] = connect_args
     return create_engine(database_url, **options)
 
 

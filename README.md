@@ -86,9 +86,19 @@ PostgreSQL is the primary runtime store. The checked-in JSON seed and local JSON
    The app role owns only its app database; do not use the `postgres` superuser in the app configuration.
 3. Copy `.env.example` to `.env` if needed, then set `DATABASE_URL` in `.env`:
 
-       DATABASE_URL=postgresql+psycopg://sevakhoj:URL_ENCODED_PASSWORD@localhost:5432/sevakhoj
+       DATABASE_URL=postgresql+pg8000://sevakhoj:URL_ENCODED_PASSWORD@localhost:5432/sevakhoj
 
    URL-encode special characters in the password. Never commit or paste `.env` contents.
+   Neon connection URLs (`postgresql://...`) are accepted directly; the backend selects the pure-Python pg8000 driver and enables verified TLS when Neon supplies `sslmode=require`.
+
+### Use the hosted Neon project
+
+This repository is linked to the team's Neon `production` branch. Neon CLI stores the branch context in the ignored `.neon` file and the database connection variables in the ignored `.env`; do not commit either file. To connect another checkout, install dependencies, sign in to Neon CLI, link the existing project, then pull only the Postgres variables:
+
+    neon link --org-id <org-id> --project-id <project-id> --no-env-pull --no-config -y
+    neon env pull --file .env --service postgres
+
+The env pull updates Neon variables while preserving existing Param 2 settings in `.env`. Apply migrations with `python -m alembic upgrade head` and import the checked-in catalog with `python -m database.import_json`.
 4. From the repository root, install dependencies and apply the schema migration:
 
        .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
