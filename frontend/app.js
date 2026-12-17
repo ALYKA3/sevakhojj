@@ -39,6 +39,7 @@ function Card({ s, language, selected, onToggle, selectionLimitReached }) {
   const summary = localized?.summary || s.summaries.en || s.description;
   const title = localized?.title || s.title;
   const summaryLanguage = localized?.summary ? language : "en";
+  const similarity = Number.isFinite(Number(s.score)) ? Number(s.score) : null;
   const row = (label, value) => h("p", null,
     h("strong", null, `${label}: `),
     Array.isArray(value) ? value.join(", ") : value || "Check the official source for details.");
@@ -48,7 +49,12 @@ function Card({ s, language, selected, onToggle, selectionLimitReached }) {
       h("div", null,
         h("p", { className: "scheme-card__category" }, `${s.category} · ${s.state}`),
         h("h2", { lang: localized?.title ? language : "en" }, title)),
-      h("span", { className: "match-mark", "aria-hidden": "true" }, "↗")),
+      h("span", { className: "match-score", title: "Similarity is a ranking signal, not a probability." },
+        similarity === null ? "Meaning match" : `Similarity ${similarity.toFixed(3)}`)),
+    h("details", { className: "match-explanation" },
+      h("summary", null, "Why am I seeing this?"),
+      h("p", null, "Param 2 Embedding placed this scheme near your search by comparing meaning across languages. This score only helps rank results; it is not a probability, an eligibility check, or a generated explanation."),
+      h("p", null, `This record is listed under ${s.category} and covers ${s.state}. Check the official source below for current rules.`)),
     h("p", { className: "scheme-card__summary", lang: summaryLanguage }, summary),
     language === "hi" && !localized?.summary &&
       h("p", { className: "language-fallback" }, "No official Hindi summary yet; showing the English summary."),
@@ -228,8 +234,10 @@ function App() {
         displayLanguage === "hi" && h("p", { className: "info-banner" }, "Hindi excerpts from official sources appear where available. Full scheme details are currently in English."),
         data.total_results === 0
           ? h("div", { className: "empty-state" },
+              h("span", { className: "empty-state__icon", "aria-hidden": "true" }, "⌕"),
               h("h3", null, "No matching schemes found"),
-              h("p", null, "Try a broader description or remove the category filter."))
+              h("p", null, "Try describing the support you need in a few different words, or remove the category filter. Similarity cutoffs can hide a relevant scheme, so check the full catalog categories too."),
+              h("button", { type: "button", className: "text-button", onClick: () => { setCategory(""); setQuery(""); setSubmittedQuery(""); setData(null); setError(""); } }, "Clear search and filters"))
           : h("div", { className: "scheme-list" }, data.results.map(s => h(Card, {
             key: s.id,
             s,

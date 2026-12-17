@@ -110,6 +110,10 @@ a:hover { color: #034b42; }
 .scheme-card__category { margin: 0 0 5px; color: var(--accent-dark); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .scheme-card h2 { margin: 0; font-size: 20px; line-height: 1.35; letter-spacing: -.025em; }
 .match-mark { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 18px; }
+.match-score { flex: 0 0 auto; padding: 6px 10px; border: 1px solid #d9e7e1; border-radius: 20px; background: #f5faf7; color: #315b4f; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.match-explanation { margin-top: 13px; color: var(--muted); font-size: 12px; }
+.match-explanation summary { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-dark); font-weight: 650; cursor: pointer; }
+.match-explanation p { max-width: 680px; margin: 8px 0 0; }
 .scheme-card__summary { max-width: 720px; margin: 12px 0 0; color: #4d5f5a; font-size: 14px; }
 .language-fallback { margin: 8px 0 0; color: var(--warning); font-size: 12px; }
 .scheme-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 14px; font-size: 13px; }
@@ -124,8 +128,9 @@ a:hover { color: #034b42; }
 .scheme-details a { display: inline-block; margin: 4px 0; }
 .selection-hint { color: var(--muted); font-size: 13px; }
 .empty-state { padding: 30px 20px; border: 1px dashed #cbd9d3; border-radius: 14px; text-align: center; }
+.empty-state__icon { display: block; margin-bottom: 6px; color: var(--accent); font-size: 32px; line-height: 1; }
 .empty-state h3 { margin: 0; font-size: 18px; }
-.empty-state p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.empty-state p { max-width: 560px; margin: 6px auto 14px; color: var(--muted); font-size: 14px; }
 
 .comparison { margin: 26px 0 0; padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: white; }
 .comparison__heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
